@@ -58,3 +58,46 @@ function exportStudents(){const data=cache.students||[];const csv=['matricule,ا
 if(configured){setConn(false,'جارٍ التحقق من الاتصال...');db.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session){user=data.session.user;try{profile=await getProfile(user);setConn(true,'متصل بقاعدة البيانات');appView()}catch(e){await db.auth.signOut();loginView(e.message)}}else setConn(false,'بانتظار تسجيل الدخول')}).catch(e=>setConn(false,e.message));db.auth.onAuthStateChange(()=>{});}else setConn(false,'بانتظار إعداد Supabase');
 $('#todayLabel').textContent=new Intl.DateTimeFormat('ar',{dateStyle:'full'}).format(new Date());
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+// ===== إصلاح 1: نافذة الطالب =====
+function fld(label,name,val='',type='text',req=false){
+ return `<label>${label}<input name="${name}" type="${type}" value="${esc(val??'')}" ${req?'required':''}></label>`;
+}
+function sel(label,name,val,opts){
+ return `<label>${label}<select name="${name}">${opts.map(o=>`<option value="${esc(o[0])}" ${String(val??'')===String(o[0])?'selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+}
+async function studentModal(x={}){
+ const [cl,ci]=await Promise.all([
+  db.from('classes').select('id,name'),
+  db.from('circles').select('id,name')]);
+ const f=
+  fld('الاسم','first_name',x.first_name||'', 'text',true)+
+  fld('اللقب','last_name',x.last_name||'')+
+  sel('القسم','section',x.section||'school',[['school','المدرسة'],['quran','التحفيظ']])+
+  sel('الجنس','gender',x.gender||'male',[['male','ذكر'],['female','أنثى']])+
+  sel('الفصل','class_id',x.class_id||'',[['','بدون فصل'],...(cl.data||[]).map(c=>[c.id,c.name])])+
+  sel('الحلقة','circle_id',x.circle_id||'',[['','بدون حلقة'],...(ci.data||[]).map(c=>[c.id,c.name])])+
+  fld('اسم ولي الأمر','guardian_name',x.guardian_name)+
+  fld('هاتف ولي الأمر','guardian_phone',x.guardian_phone,'tel')+
+  fld('تاريخ الميلاد','date_of_birth',x.date_of_birth,'date')+
+  fld('تاريخ التسجيل','enrollment_date',x.enrollment_date||today(),'date')+
+  fld('رسوم التسجيل FCFA','registration_fee',x.registration_fee||0,'number')+
+  fld('الرسوم الشهرية FCFA','monthly_fee',x.monthly_fee||0,'number')+
+  sel('دفع رسوم التسجيل؟','registration_fee_paid',x.registration_fee_paid?'true':'false',[['false','لا، لم يدفع'],['true','نعم، دفع']])+
+  sel('الحالة','status',x.status||'active',[['active','نشط'],['inactive','غير نشط'],['transferred','منقول']])+
+  `<label class="wide">ملاحظات<textarea name="notes">${esc(x.notes||'')}</textarea></label>`+
+  (x.id?`<p class="muted wide">matricule: <b>${esc(matricule(x))}</b> — يتولد تلقائيًا ولا يُعدَّل</p>`:'');
+ mountModal(x.id?'تعديل بيانات الطالب':'تسجيل طالب جديد',f,async v=>{
+  v.full_name=trimName(v.first_name,v.last_name);
+  v.registration_fee=+v.registration_fee||0;
+  v.monthly_fee=+v.monthly_fee||0;
+  v.registration_fee_paid=v.registration_fee_paid==='true';
+  v.class_id=v.class_id||null; v.circle_id=v.circle_id||null;
+  v.date_of_birth=v.date_of_birth||null;
+  v.enrollment_date=v.enrollment_date||today();
+  if(!x.id)v.created_by=user.id;
+  const q=x.id?db.from('students').update(v).eq('id',x.id)
+              :db.from('students').insert(v);
+  const {error}=await q; if(error)throw error;
+ });
+}
+function trimName(a,b){return ((a||'')+' '+(b||'')).trim()}
