@@ -168,3 +168,56 @@ function showReceipt(v,st){
   <button type="button" class="btn secondary" data-action="close-modal">إغلاق</button>
   </div></div></div>`);
 }
+// ===== إصلاح 3: بطاقة الطالب والإعدادات =====
+function showQr(x){
+ if(!x)return;
+ const link=location.origin+location.pathname+'?parent='+encodeURIComponent(x.qr_token);
+ $('#modal')?.remove();
+ $('#pageContent').insertAdjacentHTML('beforeend',
+ `<div class="modal-backdrop" id="modal"><div class="modal-card">
+  <div class="modal-head"><h2>بطاقة الطالب</h2>
+  <button type="button" class="icon-btn" data-action="close-modal">×</button></div>
+  <p style="text-align:center"><b>مركز مجمع الخير</b><br>
+  لتحفيظ القرآن والتعليم الأساسي</p><hr>
+  <p>الاسم: <b>${esc(x.full_name)}</b><br>
+  matricule: <b>${esc(matricule(x))}</b><br>
+  القسم: ${x.section==='school'?'المدرسة':'التحفيظ'}<br>
+  ولي الأمر: ${esc(x.guardian_name||'—')}<br>
+  الهاتف: ${esc(x.guardian_phone||'—')}<br>
+  رسوم التسجيل: ${x.registration_fee_paid?'مدفوعة ✓':'غير مدفوعة'}<br>
+  الرسوم الشهرية: ${money(x.monthly_fee)}</p>
+  <p style="text-align:center">
+  <img alt="QR" width="200" height="200"
+   src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}">
+  </p>
+  <div class="modal-actions">
+  <button type="button" class="btn primary" onclick="window.print()">طباعة البطاقة</button>
+  <button type="button" class="btn secondary" data-action="close-modal">إغلاق</button>
+  </div></div></div>`);
+}
+const _renderOld=render;
+render=async function(){
+ if(page!=='settings')return _renderOld();
+ const c=$('#pageContent');
+ const {data:s}=await db.from('app_settings').select('*').eq('id',1).single();
+ const v=s||{};
+ c.innerHTML=heading('إعدادات النظام','بيانات المؤسسة التي تظهر في الوصل والبطاقة والشهادة.')
+ +`<article class="panel"><form id="settingsForm"><div class="form-grid">
+ ${fld('اسم المؤسسة','school_name',v.school_name||'مركز مجمع الخير')}
+ ${fld('الهاتف','phone',v.phone)}
+ ${fld('العنوان','address',v.address||'ملكا / دكار / السنغال')}
+ ${fld('رابط الشعار','logo_url',v.logo_url)}
+ ${fld('رسوم التسجيل الافتراضية FCFA','default_registration_fee',v.default_registration_fee||0,'number')}
+ ${fld('الرسوم الشهرية الافتراضية FCFA','default_monthly_fee',v.default_monthly_fee||0,'number')}
+ </div><div class="modal-actions">
+ <button class="btn primary" type="submit">حفظ الإعدادات</button></div>
+ <p id="settingsMsg" class="form-message"></p></form></article>`;
+ $('#settingsForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const o=Object.fromEntries(new FormData(e.currentTarget));
+  o.default_registration_fee=+o.default_registration_fee||0;
+  o.default_monthly_fee=+o.default_monthly_fee||0;
+  const {error}=await db.from('app_settings').update(o).eq('id',1);
+  $('#settingsMsg').textContent=error?error.message:'تم حفظ الإعدادات بنجاح ✓';
+ });
+};
