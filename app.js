@@ -221,3 +221,66 @@ render=async function(){
   $('#settingsMsg').textContent=error?error.message:'تم حفظ الإعدادات بنجاح ✓';
  });
 };
+// ===== إصلاح 4: الإشعارات والشهادات =====
+const _renderOld2=render;
+render=async function(){
+ if(page!=='reports')return _renderOld2();
+ const c=$('#pageContent');
+ const [st,nt,ct]=await Promise.all([
+  db.from('students').select('id,full_name,matricule,student_code').eq('status','active').limit(500),
+  rows('notifications','*',100).catch(()=>[]),
+  rows('certificates','*,students(full_name,matricule)',100).catch(()=>[])]);
+ const students=st.data||[]; cache.students=students;
+ const opts=students.map(x=>`<option value="${x.id}">${esc(matricule(x))} - ${esc(x.full_name)}</option>`).join('');
+ c.innerHTML=heading('التقارير والطباعة','الشهادات والإشعارات وتصدير البيانات.')
+ +`<article class="panel"><h3>إصدار شهادة</h3>
+   <form id="certForm"><div class="form-grid">
+   <label>الطالب<select name="student_id">${opts}</select></label>
+   ${fld('عنوان الشهادة','title','شهادة تقدير','text',true)}
+   <label class="wide">نص الشهادة<textarea name="body">نشهد بأن الطالب قد أتم بنجاح...</textarea></label>
+   </div><div class="modal-actions">
+   <button class="btn primary" type="submit">إصدار وطباعة</button></div></form></article>`
+ +`<article class="panel"><h3>إرسال إشعار</h3>
+   <form id="notifForm"><div class="form-grid">
+   ${fld('عنوان الإشعار','title','','text',true)}
+   ${sel('إلى من؟','target_role','all',[['all','الجميع'],['teacher','المعلمون'],['accountant','المحاسب'],['director','المدير']])}
+   <label class="wide">نص الإشعار<textarea name="body"></textarea></label>
+   </div><div class="modal-actions">
+   <button class="btn primary" type="submit">إرسال الإشعار</button></div></form></article>`
+ +`<section class="panel"><h3>آخر الإشعارات</h3></section>`
+ +table(['التاريخ','العنوان','النص','إلى'],nt.map(x=>`<tr><td>${esc(x.created_at?.slice(0,10))}</td><td>${esc(x.title)}</td><td>${esc(x.body||'')}</td><td>${esc(x.target_role||'')}</td></tr>`).join(''))
+ +`<section class="panel"><h3>الشهادات الصادرة</h3></section>`
+ +table(['التاريخ','الطالب','العنوان'],ct.map(x=>`<tr><td>${esc(x.issued_at)}</td><td>${esc(x.students?.full_name||'')}</td><td>${esc(x.title)}</td></tr>`).join(''))
+ +`<article class="panel"><h3>تصدير بيانات الطلاب</h3>
+   <p class="muted">ملف CSV يفتح في Excel.</p>
+   ${btn('تصدير الطلاب CSV','export-students')}</article>`;
+ $('#certForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const o=Object.fromEntries(new FormData(e.currentTarget));
+  const {error}=await db.from('certificates').insert(o);
+  if(error){notify(error.message);return}
+  const s=students.find(x=>x.id===o.student_id);
+  $('#modal')?.remove();
+  $('#pageContent').insertAdjacentHTML('beforeend',
+  `<div class="modal-backdrop" id="modal"><div class="modal-card">
+   <div class="modal-head"><h2>${esc(o.title)}</h2>
+   <button type="button" class="icon-btn" data-action="close-modal">×</button></div>
+   <p style="text-align:center"><b>مركز مجمع الخير</b><br>
+   لتحفيظ القرآن والتعليم الأساسي<br>ملكا / دكار / السنغال</p><hr>
+   <p style="text-align:center">تُمنح هذه الشهادة إلى<br>
+   <b style="font-size:22px">${esc(s?.full_name||'')}</b><br>
+   matricule: ${esc(s?matricule(s):'')}<br><br>${esc(o.body)}<br><br>
+   التاريخ: ${today()}</p>
+   <div class="modal-actions">
+   <button type="button" class="btn primary" onclick="window.print()">طباعة الشهادة</button>
+   <button type="button" class="btn secondary" data-action="close-modal">إغلاق</button>
+   </div></div></div>`);
+ });
+ $('#notifForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const o=Object.fromEntries(new FormData(e.currentTarget));
+  const {error}=await db.from('notifications').insert(o);
+  if(error){notify(error.message);return}
+  notify('تم إرسال الإشعار ✓'); render();
+ });
+};
