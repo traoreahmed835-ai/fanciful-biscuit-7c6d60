@@ -101,3 +101,70 @@ async function studentModal(x={}){
  });
 }
 function trimName(a,b){return ((a||'')+' '+(b||'')).trim()}
+// ===== إصلاح 2: نافذة الدفع والوصل =====
+async function paymentModal(){
+ const {data:s,error}=await db.from('students')
+  .select('id,full_name,matricule,student_code,registration_fee,monthly_fee,registration_fee_paid')
+  .eq('status','active').limit(500);
+ if(error){notify(error.message);return}
+ cache.payStudents=s;
+ const month=today().slice(0,8)+'01';
+ const f=
+  sel('الطالب','student_id','',s.map(x=>[x.id,matricule(x)+' - '+x.full_name]))+
+  sel('نوع الدفعة','payment_type','monthly',[['monthly','الرسوم الشهرية'],['registration','رسوم التسجيل']])+
+  fld('الشهر المستحق','billing_month',month,'date',true)+
+  fld('المبلغ المستحق FCFA','amount_due',0,'number',true)+
+  fld('المبلغ المدفوع FCFA','amount_paid',0,'number',true)+
+  fld('تاريخ الدفع','paid_at',today(),'date',true)+
+  fld('ملاحظة','note');
+ mountModal('تسجيل دفعة مالية',f,async v=>{
+  v.amount_due=+v.amount_due; v.amount_paid=+v.amount_paid;
+  v.received_by=user.id;
+  v.receipt_number='REC-'+Date.now().toString().slice(-8);
+  if(v.amount_paid<=0)throw Error('أدخل المبلغ المدفوع');
+  const {error}=await db.from('payments').insert(v);
+  if(error)throw error;
+  const st=s.find(x=>x.id===v.student_id);
+  if(v.payment_type==='registration'&&v.amount_paid>=v.amount_due){
+   await db.from('students').update({registration_fee_paid:true}).eq('id',v.student_id);
+  }
+  setTimeout(()=>showReceipt(v,st),600);
+ });
+ const form=$('#recordForm');
+ const fill=()=>{
+  const st=s.find(x=>x.id===form.student_id.value);
+  if(!st)return;
+  const due=form.payment_type.value==='registration'
+    ? Number(st.registration_fee||0)
+    : Number(st.monthly_fee||0);
+  form.amount_due.value=due;
+  form.amount_paid.value=due;
+ };
+ form.student_id.addEventListener('change',fill);
+ form.payment_type.addEventListener('change',fill);
+ fill();
+}
+function showReceipt(v,st){
+ $('#modal')?.remove();
+ const rest=Math.max(0,v.amount_due-v.amount_paid);
+ $('#pageContent').insertAdjacentHTML('beforeend',
+ `<div class="modal-backdrop" id="modal"><div class="modal-card">
+  <div class="modal-head"><h2>وصل دفع</h2>
+  <button type="button" class="icon-btn" data-action="close-modal">×</button></div>
+  <p style="text-align:center"><b>مركز مجمع الخير</b><br>
+  لتحفيظ القرآن والتعليم الأساسي<br>ملكا / دكار / السنغال</p><hr>
+  <p>رقم الإيصال: <b>${esc(v.receipt_number)}</b><br>
+  التاريخ: ${esc(v.paid_at)}<br>
+  الطالب: <b>${esc(st?.full_name||'')}</b><br>
+  matricule: <b>${esc(st?matricule(st):'')}</b><br>
+  النوع: ${v.payment_type==='registration'?'رسوم التسجيل':'الرسوم الشهرية'}<br>
+  الشهر: ${esc(v.billing_month)}<br>
+  المستحق: ${money(v.amount_due)}<br>
+  المدفوع: <b>${money(v.amount_paid)}</b><br>
+  المتبقي: ${money(rest)}</p><hr>
+  <p class="muted">جزاكم الله خيرًا</p>
+  <div class="modal-actions">
+  <button type="button" class="btn primary" onclick="window.print()">طباعة الوصل</button>
+  <button type="button" class="btn secondary" data-action="close-modal">إغلاق</button>
+  </div></div></div>`);
+}
