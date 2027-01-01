@@ -863,3 +863,12 @@ setInterval(()=>{
   translatePage();
  }
 },1500);
+// ===== زر اللغة في مكان واحد فقط: الأعلى =====
+setInterval(()=>{
+ const btns=[...document.querySelectorAll('button,a')]
+  .filter(b=>/^(Français|العربية)$/.test(b.textContent.trim()));
+ if(btns.length<2)return;
+ btns.sort((a,b)=>a.getBoundingClientRect().top-
+                   b.getBoundingClientRect().top);
+ btns.slice(1).forEach(b=>b.remove());
+},800);
