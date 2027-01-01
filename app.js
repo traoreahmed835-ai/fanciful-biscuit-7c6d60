@@ -928,3 +928,7 @@ function placeStmt(){
 }
 setInterval(placeStmt,1200);
 placeStmt();
+// ===== إيقاف حذف زر كشف الحساب =====
+try{removeStmt=function(){}}catch(e){}
+try{pinStmt=function(){}}catch(e){}
+try{tidyTop=function(){}}catch(e){}
