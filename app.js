@@ -662,3 +662,22 @@ addLateList=async function(){
 };
 setInterval(()=>{if(!document.querySelector('#latePanel'))addLateList()},2000);
 addLateList();
+// ===== المتأخرون والنسخة الاحتياطية بنفس شكل القائمة =====
+function styleMenuButtons(){
+ const nav=document.querySelector('.sidebar nav')||
+  document.querySelector('aside nav')||document.querySelector('nav');
+ if(!nav)return;
+ const sample=[...nav.querySelectorAll('button')]
+  .find(b=>b.id!=='lateMenuBtn'&&b!==bkBtn);
+ if(!sample)return;
+ const cls=sample.className.replace(/\bactive\b/g,'').trim();
+ const late=document.querySelector('#lateMenuBtn');
+ if(late&&late.className!==cls)late.className=cls;
+ if(bkBtn.parentElement!==nav)nav.appendChild(bkBtn);
+ if(bkBtn.className!==cls)bkBtn.className=cls;
+ bkBtn.style.cssText='';
+}
+new MutationObserver(()=>setTimeout(styleMenuButtons,300))
+ .observe(document.body,{childList:true,subtree:true});
+setInterval(styleMenuButtons,2000);
+styleMenuButtons();
