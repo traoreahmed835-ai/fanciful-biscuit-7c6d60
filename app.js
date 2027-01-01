@@ -789,3 +789,48 @@ printStyle.textContent='@media print{.sidebar,aside,header,#quickSearch{display:
 document.head.appendChild(printStyle);
 setInterval(addPrintMenu,2000);
 addPrintMenu();
+// ===== كشف حساب الطالب =====
+Object.assign(FR,{'🧾 كشف حساب طالب':'🧾 Relevé d\'un élève',
+'اكتب اسم الطالب أو رقمه:':'Nom ou numéro de l\'élève :',
+'المجموع المدفوع':'Total payé','إغلاق':'Fermer',
+'لا توجد دفعات لهذا الطالب':'Aucun paiement pour cet élève'});
+function addStatementMenu(){
+ const nav=document.querySelector('.sidebar nav')||
+  document.querySelector('aside nav')||document.querySelector('nav');
+ if(!nav||document.querySelector('#stmtMenuBtn'))return;
+ const sample=[...nav.querySelectorAll('button')]
+  .find(b=>!['lateMenuBtn','printMenuBtn','stmtMenuBtn'].includes(b.id)&&b!==bkBtn);
+ const b=document.createElement('button');
+ b.id='stmtMenuBtn';b.textContent='🧾 كشف حساب طالب';
+ if(sample)b.className=sample.className.replace(/\bactive\b/g,'').trim();
+ b.onclick=async()=>{
+  const q=prompt(LANG==='fr'?'Nom ou numéro de l\'élève :':'اكتب اسم الطالب أو رقمه:');
+  if(!q)return;
+  const {data:sts}=await db.from('students').select('*')
+   .or('full_name.ilike.%'+q+'%,matricule.ilike.%'+q+'%,student_code.ilike.%'+q+'%')
+   .limit(1);
+  if(!sts||!sts.length){notify('لا يوجد طالب بهذا الاسم');return;}
+  const s=sts[0];
+  const {data:pays}=await db.from('payments').select('*')
+   .eq('student_id',s.id).order('payment_date',{ascending:false}).limit(200);
+  const total=(pays||[]).reduce((a,p)=>a+Number(p.amount_paid||0),0);
+  const old=document.querySelector('#stmtModal');if(old)old.remove();
+  const m=document.createElement('div');m.id='stmtModal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;display:flex;align-items:center;justify-content:center';
+  m.innerHTML='<div style="background:#fff;border-radius:14px;padding:22px;max-width:560px;width:92%;max-height:85vh;overflow:auto">'+
+   '<h3>🧾 '+esc(s.full_name)+' — '+esc(matricule(s))+'</h3>'+
+   ((pays&&pays.length)
+    ?'<table style="width:100%"><thead><tr><th>التاريخ</th><th>الإيصال</th><th>المبلغ</th></tr></thead><tbody>'+
+     pays.map(p=>'<tr><td>'+esc(p.payment_date||'')+'</td><td>'+esc(p.receipt_number||'')+
+      '</td><td>'+money(p.amount_paid)+'</td></tr>').join('')+'</tbody></table>'
+    :'<p>لا توجد دفعات لهذا الطالب</p>')+
+   '<p><b>المجموع المدفوع: '+money(total)+'</b></p>'+
+   '<button class="primary-btn" onclick="document.querySelector(\'#stmtModal\').remove()">إغلاق</button></div>';
+  document.body.appendChild(m);
+  translatePage();
+ };
+ nav.appendChild(b);
+ translatePage();
+}
+setInterval(addStatementMenu,2000);
+addStatementMenu();
