@@ -574,3 +574,21 @@ bkBtn.onclick=async()=>{
 };
 document.body.appendChild(bkBtn);
 translatePage();
+// ===== رسالة الواتساب بلغة الشاشة =====
+function fixWaLinks(){
+ if(LANG!=='fr')return;
+ document.querySelectorAll('a[href*="wa.me"]').forEach(a=>{
+  if(a.dataset.fr)return;a.dataset.fr='1';
+  const u=new URL(a.href);
+  const old=decodeURIComponent(u.searchParams.get('text')||'');
+  const name=(old.match(/للطالب (.+?) المتبقي/)||[])[1]||'';
+  const rest=(old.match(/المتبقي (\d+)/)||[])[1]||'';
+  u.searchParams.set('text',
+   'Assalamou alaikoum, rappel du Centre Madjmou Al-Khair : les frais mensuels de l\'élève '
+   +name+', reste '+rest+' FCFA. Qu\'Allah vous récompense.');
+  a.href=u.toString();
+ });
+}
+new MutationObserver(()=>setTimeout(fixWaLinks,500))
+ .observe(document.body,{childList:true,subtree:true});
+fixWaLinks();
