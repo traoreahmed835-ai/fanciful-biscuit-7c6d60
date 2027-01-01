@@ -597,3 +597,28 @@ setInterval(()=>{
  if(page==='finance'&&!document.querySelector('#latePanel'))
   addLateList();
 },2000);
+// ===== بند المتأخرين في القائمة الرئيسية =====
+Object.assign(FR,{'⏰ المتأخرون عن الدفع':'⏰ En retard de paiement'});
+function addLateMenu(){
+ if(document.querySelector('#lateMenuBtn'))return;
+ const nav=document.querySelector('.sidebar nav')||
+  document.querySelector('aside nav')||document.querySelector('nav');
+ if(!nav)return;
+ const b=document.createElement('button');
+ b.id='lateMenuBtn';b.textContent='⏰ المتأخرون عن الدفع';
+ b.onclick=()=>{
+  const fin=[...document.querySelectorAll('button,a')]
+   .find(e=>/Gestion financière|الإدارة المالية/.test(e.textContent));
+  if(fin)fin.click();
+  setTimeout(()=>{
+   addLateList();
+   setTimeout(()=>document.querySelector('#latePanel')
+    ?.scrollIntoView({behavior:'smooth'}),800);
+  },800);
+ };
+ nav.appendChild(b);
+ translatePage();
+}
+new MutationObserver(()=>setTimeout(addLateMenu,300))
+ .observe(document.body,{childList:true,subtree:true});
+addLateMenu();
