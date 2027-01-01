@@ -100,7 +100,47 @@ if (cfg.supabaseUrl && cfg.supabaseAnonKey) {
           wa: waLink(s.guardian_phone, msg), waLabel:'إرسال وصل الدفع للولي' });
       });
     }
+    if (['director','super_admin','accountant'].includes(role)) {
+      const now = new Date();
+      const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const next = new Date(now.getFullYear(), now.getMonth(), 1);
+      const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-01';
+      const monthAr = prev.toLocaleDateString('ar', { month:'long', year:'numeric' });
+      const monthFr = prev.toLocaleDateString('fr', { month:'long', year:'numeric' });
+      const [{ data: studs }, { data: paid }] = await Promise.all([
+        db.from('students').select('id,full_name,guardian_name,guardian_phone,enrollment_date')
+          .eq('section','quran').eq('status','active').lt('enrollment_date', iso(next)),
+        db.from('payments').select('student_id,amount_paid')
+          .gte('billing_month', iso(prev)).lt('billing_month', iso(next)).gt('amount_paid', 0)
+      ]);
+      const paidIds = new Set((paid||[]).map(p => p.student_id));
+      (studs||[]).filter(s => !paidIds.has(s.id)).forEach(s => {
+        const msg = `السلام عليكم ورحمة الله وبركاته
 
+مركز مجمع الخير لتحفيظ القرآن الكريم والتعليم الأساسي – ملكا، دكار
+
+وليَّ الأمر الكريم، نذكّركم بأن الرسوم الشهرية الخاصة بابنكم ${s.full_name} عن شهر ${monthAr} لم تُسدَّد بعد.
+
+نرجو منكم التكرم بتسديدها في أقرب وقت ممكن، حرصًا على انتظام أمور المركز واستمرار العملية التعليمية.
+
+جزاكم الله خيرًا، وبارك الله فيكم وفي أبنائكم.
+
+ــــــــــــــــــــــــــــ
+
+Assalamou aleykoum,
+
+Centre Madjmou Al-Khair – Malika, Dakar
+
+Cher parent, nous vous rappelons que les frais mensuels de votre enfant ${s.full_name} pour le mois de ${monthFr} ne sont pas encore réglés.
+
+Nous vous prions de bien vouloir effectuer le paiement dans les meilleurs délais, afin de faciliter le bon fonctionnement du centre et la continuité des activités éducatives.
+
+Merci pour votre compréhension et votre collaboration. Qu’Allah vous récompense.`;
+        items.push({ cls:'warn', title:`🧾 رسوم ${monthAr} لم تُدفع: ${s.full_name}`,
+          sub:`الولي: ${s.guardian_name||'—'} · ${s.guardian_phone||'بدون رقم'}`,
+          wa: waLink(s.guardian_phone, msg), waLabel:'إرسال التذكير للولي' });
+      });
+    }
     const badge = wrap.querySelector('#notifBadge');
     badge.textContent = items.length;    if (prevCount !== null && items.length > prevCount) beep(); prevCount = items.length;
     badge.classList.toggle('hidden', items.length === 0);
