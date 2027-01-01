@@ -909,3 +909,22 @@ function removeStmt(){
 }
 setInterval(removeStmt,700);
 removeStmt();
+// ===== كشف الحساب داخل القائمة الرئيسية =====
+addStatementMenu=function(){};
+function placeStmt(){
+ const nav=document.querySelector('.sidebar nav')||
+  document.querySelector('aside nav')||document.querySelector('nav');
+ if(!nav)return;
+ const all=[...document.querySelectorAll('button')]
+  .filter(b=>b.textContent.includes('كشف حساب طالب'));
+ all.slice(1).forEach(b=>b.remove());
+ const b=all[0];
+ if(!b)return;
+ const sample=[...nav.querySelectorAll('button')]
+  .find(x=>x!==b&&x.id!=='lateMenuBtn'&&x.id!=='printMenuBtn');
+ if(sample)b.className=sample.className.replace(/\bactive\b/g,'').trim();
+ b.removeAttribute('style');
+ if(b.parentElement!==nav)nav.appendChild(b);
+}
+setInterval(placeStmt,1200);
+placeStmt();
