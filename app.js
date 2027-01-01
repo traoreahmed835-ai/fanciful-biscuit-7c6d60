@@ -285,7 +285,7 @@ render=async function(){
  });
 };
 // ===== وصل دفع: بطاقة عاجية ذهبية + QR =====
-function showReceipt(v,st){
+showReceipt=function(v,st){
  $('#modal')?.remove();
  const rest=Math.max(0,v.amount_due-v.amount_paid);
  const typeAr=v.payment_type==='registration'?'رسوم التسجيل':'الرسوم الشهرية';
