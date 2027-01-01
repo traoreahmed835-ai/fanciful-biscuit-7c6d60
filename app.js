@@ -935,3 +935,15 @@ try{tidyTop=function(){}}catch(e){}
 // ===== إيقاف كل المؤقتات القديمة =====
 for(let i=1;i<10000;i++)clearInterval(i);
 placeStmt();
+// ===== حذف زر اللغة المكرر =====
+function dedupeLang(){
+ document.querySelectorAll('button').forEach(b=>{
+  const t=b.textContent.trim();
+  if((t==='Français'||t==='العربية')&&b.id!=='langBtn')b.remove();
+ });
+ const lb=document.querySelector('#langBtn');
+ if(lb)lb.style.cssText='position:fixed;bottom:14px;inset-inline-end:14px;z-index:9999;background:#14532d;color:#f3ead0;border:2px solid #c9a227;border-radius:20px;padding:8px 18px;font-size:16px;cursor:pointer';
+}
+dedupeLang();
+setTimeout(dedupeLang,1000);
+setTimeout(dedupeLang,3000);
