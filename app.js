@@ -767,3 +767,25 @@ function addQuickSearch(){
 }
 setInterval(addQuickSearch,2000);
 addQuickSearch();
+// ===== زر طباعة الصفحة =====
+Object.assign(FR,{'🖨️ طباعة الصفحة':'🖨️ Imprimer la page'});
+function addPrintMenu(){
+ const nav=document.querySelector('.sidebar nav')||
+  document.querySelector('aside nav')||document.querySelector('nav');
+ if(!nav||document.querySelector('#printMenuBtn'))return;
+ const sample=[...nav.querySelectorAll('button')]
+  .find(b=>!['lateMenuBtn','printMenuBtn'].includes(b.id)&&b!==bkBtn);
+ const b=document.createElement('button');
+ b.id='printMenuBtn';
+ b.textContent='🖨️ طباعة الصفحة';
+ if(sample)b.className=sample.className.replace(/\bactive\b/g,'').trim();
+ b.onclick=()=>window.print();
+ nav.appendChild(b);
+ translatePage();
+}
+const printStyle=document.createElement('style');
+printStyle.textContent='@media print{.sidebar,aside,header,#quickSearch{display:none!important}'+
+ 'body{background:#fff!important}#pageContent{margin:0!important;width:100%!important}}';
+document.head.appendChild(printStyle);
+setInterval(addPrintMenu,2000);
+addPrintMenu();
