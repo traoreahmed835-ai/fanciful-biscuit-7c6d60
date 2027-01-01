@@ -500,3 +500,19 @@ if(LANG==='fr'){
  if(d)d.textContent=new Intl.DateTimeFormat('fr-FR',{dateStyle:'full'}).format(new Date());
 }
 translatePage();
+// ===== ترجمة الرسوم المالية =====
+Object.assign(FR,{
+'الوضع المالي — هذا الشهر':'Situation financière — ce mois',
+'الوضع المالي':'Situation financière','هذا الشهر':'ce mois',
+'المداخيل':'Recettes','المصاريف':'Dépenses','الصافي':'Net',
+'مصاريف هذا الشهر حسب الصنف':'Dépenses du mois par catégorie',
+'المداخيل والمصاريف — آخر 6 أشهر':'Recettes et dépenses — 6 derniers mois',
+'آخر 6 أشهر':'6 derniers mois','مداخيل':'Recettes','مصاريف':'Dépenses',
+'يناير':'Janvier','فبراير':'Février','مارس':'Mars','أبريل':'Avril',
+'مايو':'Mai','يونيو':'Juin','يوليو':'Juillet','أغسطس':'Août',
+'سبتمبر':'Septembre','أكتوبر':'Octobre','نوفمبر':'Novembre','ديسمبر':'Décembre',
+'other:':'Autre :','electricity:':'Électricité :','water:':'Eau :',
+'food:':'Nourriture :','transport:':'Transport :',
+'maintenance:':'Maintenance :','supplies:':'Fournitures :'
+});
+translatePage();
