@@ -343,3 +343,124 @@ deleteStudent=async function(id){
  if(error)notify(error.message);
  else{notify('تم حذف الطالب ✓');render()}
 };
+// ===== العربية / Français =====
+const FR={
+'مركز مجمع الخير':'Centre Madjmou Al-Khair',
+'لتحفيظ القرآن الكريم والتعليم الأساسي':'Mémorisation du Coran et enseignement de base',
+'لتحفيظ القرآن والتعليم الأساسي':'Mémorisation du Coran et enseignement de base',
+'ملكا / دكار / السنغال':'Malika / Dakar / Sénégal',
+'لوحة التحكم':'Tableau de bord','المدرسة والطلاب':'École et élèves',
+'الحضور والغياب':'Présence et absence','تحفيظ القرآن':'Mémorisation du Coran',
+'النقاط والسلوك':'Points et comportement','الحلقات والمعلمون':'Cercles et enseignants',
+'الإدارة المالية':'Gestion financière','الرواتب والإيصالات':'Salaires et reçus',
+'التقارير والطباعة':'Rapports et impression','المستخدمون والصلاحيات':'Utilisateurs et rôles',
+'إعدادات النظام':'Paramètres du système','إدارة المركز':'Gestion du centre',
+'مرحباً':'Bienvenue','إدارة مركز مجمع الخير':'Gestion du Centre Madjmou Al-Khair',
+'منصة موحدة للتعليم الأساسي وتحفيظ القرآن.':'Plateforme unifiée pour l\'enseignement de base et la mémorisation du Coran.',
+'العلم':'Savoir','والقرآن':'et Coran','طلاب المدرسة':'Élèves de l\'école',
+'طلاب التحفيظ':'Élèves de mémorisation','الحلقات النشطة':'Cercles actifs',
+'إجمالي الدفعات المسجلة':'Total des paiements enregistrés','الوصول السريع':'Accès rapide',
+'تسجيل طالب':'Inscrire un élève','الحضور':'Présence','متابعة الحفظ':'Suivi de mémorisation',
+'النقاط':'Points','المالية':'Finances','فتح القسم':'Ouvrir',
+'تسجيل طلاب المدرسة والتحفيظ، والبحث بالاسم أو matricule أو الهاتف.':'Inscription des élèves, recherche par nom, matricule ou téléphone.',
+'＋ تسجيل طالب':'+ Inscrire un élève','ابحث بالاسم أو matricule أو الهاتف...':'Rechercher par nom, matricule ou téléphone...',
+'كل الأقسام':'Toutes les sections','المدرسة':'École','التحفيظ':'Mémorisation',
+'اسم الطالب':'Nom de l\'élève','القسم':'Section','ولي الأمر':'Parent / Tuteur',
+'الهاتف':'Téléphone','QR ولي الأمر':'QR du parent','الحالة':'Statut','إجراء':'Action',
+'عرض QR':'Voir QR','تعديل':'Modifier','حذف':'Supprimer','نشط':'Actif','غير نشط':'Inactif',
+'منقول':'Transféré','لا توجد بيانات مسجلة.':'Aucune donnée enregistrée.',
+'الرسوم الشهرية ورسوم التسجيل والمصروفات.':'Frais mensuels, frais d\'inscription et dépenses.',
+'＋ تسجيل دفعة':'+ Enregistrer un paiement','＋ تسجيل مصروف':'+ Enregistrer une dépense',
+'إجمالي المقبوضات':'Total des recettes','إجمالي المصروفات':'Total des dépenses','الباقي':'Solde',
+'المدفوعات':'Paiements','المصروفات':'Dépenses','الإيصال':'Reçu','التاريخ':'Date',
+'الطالب':'Élève','النوع':'Type','الشهر':'Mois','المستحق':'Montant dû','المدفوع':'Payé',
+'المتبقي':'Reste','رسوم التسجيل':'Frais d\'inscription','الرسوم الشهرية':'Frais mensuels',
+'المصروف':'Dépense','الصنف':'Catégorie','المبلغ':'Montant','ملاحظة':'Note',
+'تسجيل دفعة مالية':'Enregistrer un paiement','نوع الدفعة':'Type de paiement',
+'الشهر المستحق':'Mois concerné','المبلغ المستحق FCFA':'Montant dû FCFA',
+'المبلغ المدفوع FCFA':'Montant payé FCFA','تاريخ الدفع':'Date de paiement',
+'حفظ البيانات':'Enregistrer','إلغاء':'Annuler','تم الحفظ بنجاح':'Enregistré avec succès ✓',
+'تم الحفظ بنجاح ✓':'Enregistré avec succès ✓','وصل دفع':'Reçu de paiement',
+'رقم الوصل':'N° du reçu','رقم الإيصال':'N° du reçu','رقم الطالب':'Matricule',
+'المبلغ المدفوع':'Montant payé','المحاسب':'Le comptable','مدير المركز':'Le directeur',
+'جزاكم الله خيراً':"Qu'Allah vous récompense",'جزاكم الله خيرًا':"Qu'Allah vous récompense",
+'طباعة الوصل':'Imprimer le reçu','إغلاق':'Fermer','بطاقة الطالب':'Carte de l\'élève',
+'الاسم':'Nom','اللقب':'Nom de famille','الجنس':'Sexe','ذكر':'Garçon','أنثى':'Fille',
+'الفصل':'Classe','الحلقة':'Cercle','بدون فصل':'Sans classe','بدون حلقة':'Sans cercle',
+'اسم ولي الأمر':'Nom du parent','هاتف ولي الأمر':'Téléphone du parent',
+'تاريخ الميلاد':'Date de naissance','تاريخ التسجيل':'Date d\'inscription',
+'رسوم التسجيل FCFA':'Frais d\'inscription FCFA','الرسوم الشهرية FCFA':'Frais mensuels FCFA',
+'دفع رسوم التسجيل؟':'Frais d\'inscription payés ?','لا، لم يدفع':'Non, pas encore',
+'نعم، دفع':'Oui, payé','ملاحظات':'Notes','تسجيل طالب جديد':'Nouvel élève',
+'تعديل بيانات الطالب':'Modifier l\'élève','يتولد تلقائيًا ولا يُعدَّل':'généré automatiquement, non modifiable',
+'مدفوعة ✓':'Payés ✓','غير مدفوعة':'Non payés','طباعة البطاقة':'Imprimer la carte',
+'تسجيل الحضور والغياب والتأخر والإذن.':'Enregistrement des présences, absences, retards et excuses.',
+'＋ تسجيل حضور':'+ Enregistrer la présence','حاضر':'Présent','غائب':'Absent',
+'متأخر':'En retard','بعذر':'Excusé','تسجيل الحضور':'Enregistrer la présence',
+'تسجيل الحفظ الجديد والمراجعة مع السورة والآيات والنتيجة.':'Nouvelle mémorisation et révision, sourate, versets et résultat.',
+'＋ تسجيل متابعة':'+ Nouveau suivi','السورة':'Sourate','من آية':'Du verset','إلى آية':'Au verset',
+'النتيجة':'Résultat','مراجعة':'Révision','حفظ جديد':'Nouvelle mémorisation',
+'حفظ':'Mémorisé','لم يحفظ':'Non mémorisé','يحتاج مراجعة':'À réviser',
+'طالب التحفيظ':'Élève de mémorisation','متابعة الحفظ والمراجعة':'Suivi de mémorisation et révision',
+'ملاحظة المعلم':'Note de l\'enseignant','نقاط السلوك والحفظ والاجتهاد. النقاط الموجبة مكافأة، والسالبة خصم.':'Points de comportement, mémorisation et effort. Positif = récompense, négatif = retrait.',
+'＋ إضافة نقاط':'+ Ajouter des points','مجموع نقاط كل طالب':'Total des points par élève',
+'مجموع النقاط':'Total des points','سجل النقاط':'Historique des points','السبب':'Raison',
+'النقاط: موجب للمكافأة وسالب للخصم':'Points : positif = récompense, négatif = retrait',
+'إضافة نقاط أو خصمها':'Ajouter ou retirer des points',
+'إدارة الحلقات والغرف والمعلمين.':'Gestion des cercles, salles et enseignants.',
+'＋ إضافة حلقة':'+ Ajouter un cercle','اسم الحلقة':'Nom du cercle','المعلم':'Enseignant',
+'الغرفة':'Salle','الجدول':'Horaire','نشطة':'Actif','متوقفة':'Arrêté',
+'غير محدد':'Non défini','إضافة حلقة':'Ajouter un cercle',
+'تسجيل مصروف':'Enregistrer une dépense','اسم المصروف':'Nom de la dépense',
+'الكهرباء':'Électricité','الماء':'Eau','الطعام':'Nourriture','النقل':'Transport',
+'الصيانة':'Maintenance','الأدوات':'Fournitures','أخرى':'Autre',
+'تسجيل تسليم الرواتب وإيصالاتها.':'Enregistrement des salaires et de leurs reçus.',
+'＋ تسجيل راتب':'+ Enregistrer un salaire','الموظف':'Employé','تاريخ التسليم':'Date de remise',
+'تسجيل تسليم راتب':'Enregistrer un salaire',
+'الشهادات والإشعارات وتصدير البيانات.':'Certificats, notifications et exportation.',
+'إصدار شهادة':'Délivrer un certificat','عنوان الشهادة':'Titre du certificat',
+'شهادة تقدير':'Certificat de mérite','نص الشهادة':'Texte du certificat',
+'إصدار وطباعة':'Délivrer et imprimer','إرسال إشعار':'Envoyer une notification',
+'عنوان الإشعار':'Titre de la notification','إلى من؟':'À qui ?','الجميع':'Tout le monde',
+'المعلمون':'Enseignants','المدير':'Directeur','نص الإشعار':'Texte de la notification',
+'آخر الإشعارات':'Dernières notifications','العنوان':'Titre','النص':'Texte','إلى':'À',
+'الشهادات الصادرة':'Certificats délivrés','تصدير بيانات الطلاب':'Exporter les élèves',
+'ملف CSV يفتح في Excel.':'Fichier CSV qui s\'ouvre dans Excel.',
+'تصدير الطلاب CSV':'Exporter les élèves CSV','طباعة الشهادة':'Imprimer le certificat',
+'تُمنح هذه الشهادة إلى':'Ce certificat est décerné à','تم إرسال الإشعار ✓':'Notification envoyée ✓',
+'بيانات المؤسسة التي تظهر في الوصل والبطاقة والشهادة.':'Informations de l\'établissement affichées sur le reçu, la carte et le certificat.',
+'اسم المؤسسة':'Nom de l\'établissement','العنوان':'Adresse','رابط الشعار':'Lien du logo',
+'رسوم التسجيل الافتراضية FCFA':'Frais d\'inscription par défaut FCFA',
+'الرسوم الشهرية الافتراضية FCFA':'Frais mensuels par défaut FCFA',
+'حفظ الإعدادات':'Enregistrer les paramètres','تم حفظ الإعدادات بنجاح ✓':'Paramètres enregistrés ✓',
+'متصل بقاعدة البيانات':'Connecté à la base de données','بانتظار تسجيل الدخول':'En attente de connexion',
+'المعلم / المحفظ':'Enseignant / Mouhaffiz','دخول إلى النظام':'Se connecter',
+'اسم المستخدم':'Nom d\'utilisateur','كلمة المرور':'Mot de passe',
+'هذا القسم مخصص للمدير والمحاسب.':'Cette section est réservée au directeur et au comptable.',
+'ليس لديك صلاحية الاطلاع على البيانات المالية.':'Vous n\'avez pas accès aux données financières.',
+'ليس لديك صلاحية الاطلاع على الرواتب.':'Vous n\'avez pas accès aux salaires.',
+'أدخل المبلغ المدفوع':'Entrez le montant payé','تم حذف الطالب ✓':'Élève supprimé ✓',
+'تم حذف الطالب':'Élève supprimé'
+};
+let LANG=localStorage.getItem('lang')||'ar';
+const pairs=Object.entries(FR).sort((a,b)=>b[0].length-a[0].length);
+function trText(t){if(LANG!=='fr')return t;let s=t;for(const[a,f]of pairs)s=s.split(a).join(f);return s}
+function translatePage(){
+ document.documentElement.lang=LANG;
+ document.documentElement.dir=LANG==='fr'?'ltr':'rtl';
+ if(LANG!=='fr')return;
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+ nodes.forEach(n=>{const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
+ document.querySelectorAll('[placeholder]').forEach(e=>e.placeholder=trText(e.placeholder));
+ const b=$('#langBtn');if(b)b.textContent='العربية';
+}
+const langBtn=document.createElement('button');
+langBtn.id='langBtn';
+langBtn.textContent=LANG==='fr'?'العربية':'Français';
+langBtn.style.cssText='position:fixed;top:12px;inset-inline-end:12px;z-index:9999;background:#14532d;color:#f3ead0;border:2px solid #c9a227;border-radius:20px;padding:8px 18px;font-size:16px;cursor:pointer';
+langBtn.onclick=()=>{localStorage.setItem('lang',LANG==='fr'?'ar':'fr');location.reload()};
+document.body.appendChild(langBtn);
+new MutationObserver(()=>{clearTimeout(window._trT);window._trT=setTimeout(translatePage,60)})
+ .observe(document.body,{childList:true,subtree:true,characterData:true});
+translatePage();
