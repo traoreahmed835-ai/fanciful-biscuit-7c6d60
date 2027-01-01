@@ -464,3 +464,11 @@ document.body.appendChild(langBtn);
 new MutationObserver(()=>{clearTimeout(window._trT);window._trT=setTimeout(translatePage,60)})
  .observe(document.body,{childList:true,subtree:true,characterData:true});
 translatePage();
+// ===== إلغاء الذاكرة القديمة: شكل واحد ثابت دائماً =====
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.getRegistrations()
+  .then(rs=>rs.forEach(r=>r.unregister()));
+}
+if(window.caches){
+ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
+}
