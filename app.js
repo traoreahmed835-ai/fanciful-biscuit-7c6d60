@@ -932,3 +932,6 @@ placeStmt();
 try{removeStmt=function(){}}catch(e){}
 try{pinStmt=function(){}}catch(e){}
 try{tidyTop=function(){}}catch(e){}
+// ===== إيقاف كل المؤقتات القديمة =====
+for(let i=1;i<10000;i++)clearInterval(i);
+placeStmt();
