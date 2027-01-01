@@ -472,3 +472,16 @@ if('serviceWorker' in navigator){
 if(window.caches){
  caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
 }
+// ===== إصلاح تسجيل المصروف =====
+expenseModal=function(){
+ const f=field('اسم المصروف','title','text',true)
+ +field('الصنف','category','',true,[['electricity','الكهرباء'],['water','الماء'],['food','الطعام'],['transport','النقل'],['maintenance','الصيانة'],['supplies','الأدوات'],['other','أخرى']])
+ +field('المبلغ','amount','number',true)
+ +field('التاريخ','expense_date','date',true)
+ +field('ملاحظة','note');
+ mountModal('تسجيل مصروف',f,async v=>{
+  v.amount=+v.amount;
+  const {error}=await db.from('expenses').insert(v);
+  if(error)throw error;
+ });
+};
