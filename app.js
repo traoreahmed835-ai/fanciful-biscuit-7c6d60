@@ -333,3 +333,13 @@ showReceipt=function(v,st){
   <button type="button" class="btn secondary" data-action="close-modal">إغلاق</button>
   </div></div></div>`);
 }
+// ===== حذف الطالب مع سجلاته =====
+deleteStudent=async function(id){
+ if(!confirm('سيُحذف الطالب وكل دفعاته وسجلاته نهائياً. هل أنت متأكد؟'))return;
+ for(const t of ['payments','attendance','quran_progress','student_points','certificates']){
+  await db.from(t).delete().eq('student_id',id);
+ }
+ const {error}=await db.from('students').delete().eq('id',id);
+ if(error)notify(error.message);
+ else{notify('تم حذف الطالب ✓');render()}
+};
