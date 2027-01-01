@@ -900,3 +900,12 @@ function tidyTop(){
 }
 setInterval(tidyTop,1500);
 tidyTop();
+// ===== حذف زر كشف الحساب نهائياً =====
+addStatementMenu=function(){};
+function removeStmt(){
+ document.querySelectorAll('button').forEach(b=>{
+  if(b.textContent.includes('كشف حساب طالب'))b.remove();
+ });
+}
+setInterval(removeStmt,700);
+removeStmt();
