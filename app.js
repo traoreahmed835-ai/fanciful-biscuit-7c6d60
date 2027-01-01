@@ -516,3 +516,35 @@ Object.assign(FR,{
 'maintenance:':'Maintenance :','supplies:':'Fournitures :'
 });
 translatePage();
+// ===== زر الوصل بجانب كل دفعة =====
+async function addReceiptButtons(){
+ const tables=document.querySelectorAll('#pageContent table');
+ for(const tb of tables){
+  const head=tb.querySelector('thead')?.textContent||'';
+  if(!(head.includes('الإيصال')||head.includes('Reçu')))continue;
+  if(tb.dataset.receiptBtn)continue;
+  tb.dataset.receiptBtn='1';
+  const {data}=await db.from('payments')
+   .select('*,students(full_name,matricule,student_code)')
+   .order('created_at',{ascending:false}).limit(500);
+  if(!data)continue;
+  tb.querySelector('thead tr').insertAdjacentHTML('beforeend','<th>وصل</th>');
+  tb.querySelectorAll('tbody tr').forEach(tr=>{
+   const num=tr.cells[0]?.textContent.trim();
+   const p=data.find(x=>x.receipt_number===num);
+   const td=document.createElement('td');
+   if(p){
+    const b=document.createElement('button');
+    b.className='text-btn';b.textContent='🧾 وصل';
+    b.onclick=()=>showReceipt(p,p.students);
+    td.appendChild(b);
+   }
+   tr.appendChild(td);
+  });
+  translatePage();
+ }
+}
+new MutationObserver(()=>{clearTimeout(window._rbT);
+ window._rbT=setTimeout(addReceiptButtons,300)})
+ .observe(document.body,{childList:true,subtree:true});
+addReceiptButtons();
