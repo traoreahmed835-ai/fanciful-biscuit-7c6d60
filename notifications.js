@@ -38,7 +38,9 @@ if (cfg.supabaseUrl && cfg.supabaseAnonKey) {
   const panel = wrap.querySelector('#notifPanel');
   wrap.querySelector('#notifBtn').addEventListener('click', e => { e.stopPropagation(); panel.classList.toggle('hidden'); });
   document.addEventListener('click', e => { if (!wrap.contains(e.target)) panel.classList.add('hidden'); });
-
+  let prevCount = null, audioCtx = null;
+  document.addEventListener('click', () => { audioCtx = audioCtx || new AudioContext(); audioCtx.resume(); });
+  function beep() { if (!audioCtx) return; const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; g.gain.value = 0.2; o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.4); }
   async function load() {
     const { data: { session } } = await db.auth.getSession();
     if (!session) return;
@@ -100,7 +102,7 @@ if (cfg.supabaseUrl && cfg.supabaseAnonKey) {
     }
 
     const badge = wrap.querySelector('#notifBadge');
-    badge.textContent = items.length;
+    badge.textContent = items.length;    if (prevCount !== null && items.length > prevCount) beep(); prevCount = items.length;
     badge.classList.toggle('hidden', items.length === 0);
     badge.classList.toggle('pulse', items.some(i => i.cls === 'warn'));
     wrap.querySelector('#notifList').innerHTML = items.length
