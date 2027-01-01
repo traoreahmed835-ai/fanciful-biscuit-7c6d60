@@ -872,3 +872,15 @@ setInterval(()=>{
                    b.getBoundingClientRect().top);
  btns.slice(1).forEach(b=>b.remove());
 },800);
+// ===== حذف زر اللغة المكرر - تعرف أوسع =====
+setInterval(()=>{
+ const btns=[...document.querySelectorAll('button,a,[role="button"]')]
+  .filter(b=>{
+   const t=b.textContent.trim();
+   return t.length<25&&(/Français/.test(t)||/^🌐?\s*العربية$/.test(t));
+  });
+ if(btns.length<2)return;
+ btns.sort((a,b)=>a.getBoundingClientRect().top-
+                   b.getBoundingClientRect().top);
+ btns.slice(1).forEach(b=>b.remove());
+},500);
