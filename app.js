@@ -548,3 +548,29 @@ new MutationObserver(()=>{clearTimeout(window._rbT);
  window._rbT=setTimeout(addReceiptButtons,300)})
  .observe(document.body,{childList:true,subtree:true});
 addReceiptButtons();
+// ===== نسخة احتياطية لكل البيانات =====
+Object.assign(FR,{'💾 نسخة احتياطية':'💾 Sauvegarde',
+'جارٍ تجهيز النسخة...':'Préparation de la sauvegarde...',
+'تم تحميل النسخة الاحتياطية ✓':'Sauvegarde téléchargée ✓'});
+const bkBtn=document.createElement('button');
+bkBtn.textContent='💾 نسخة احتياطية';
+bkBtn.style.cssText='position:fixed;bottom:14px;inset-inline-start:14px;z-index:9999;background:#fffdf3;color:#14532d;border:2px solid #c9a227;border-radius:20px;padding:8px 16px;font-size:15px;cursor:pointer';
+bkBtn.onclick=async()=>{
+ notify('جارٍ تجهيز النسخة...');
+ const tables=['students','classes','circles','payments','expenses',
+ 'attendance','quran_progress','student_points','salary_payments',
+ 'certificates','notifications','app_settings','profiles'];
+ const out={date:new Date().toISOString()};
+ for(const t of tables){
+  const {data,error}=await db.from(t).select('*').limit(2000);
+  out[t]=error?[]:data;
+ }
+ const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='madjmou-backup-'+today()+'.json';
+ a.click();URL.revokeObjectURL(a.href);
+ notify('تم تحميل النسخة الاحتياطية ✓');
+};
+document.body.appendChild(bkBtn);
+translatePage();
