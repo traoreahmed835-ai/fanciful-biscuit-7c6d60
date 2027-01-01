@@ -884,3 +884,19 @@ setInterval(()=>{
                    b.getBoundingClientRect().top);
  btns.slice(1).forEach(b=>b.remove());
 },500);
+// ===== ترتيب الأزرار العلوية =====
+function tidyTop(){
+ const stmt=[...document.querySelectorAll('button')]
+  .filter(b=>b.textContent.includes('كشف حساب طالب'));
+ stmt.forEach(b=>{
+  if(!b.closest('nav')&&!b.closest('aside'))b.remove();
+ });
+ const lb=document.querySelector('#langBtn');
+ if(lb)lb.style.cssText='position:fixed;bottom:14px;inset-inline-end:14px;z-index:9999;background:#14532d;color:#f3ead0;border:2px solid #c9a227;border-radius:20px;padding:8px 18px;font-size:16px;cursor:pointer';
+ const qs=document.querySelector('#quickSearch');
+ if(qs)qs.placeholder=LANG==='fr'
+  ?'🔎 Rechercher un élève...'
+  :'🔎 ابحث عن طالب بالاسم أو الرقم...';
+}
+setInterval(tidyTop,1500);
+tidyTop();
