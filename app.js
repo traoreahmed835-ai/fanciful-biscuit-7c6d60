@@ -834,3 +834,13 @@ function addStatementMenu(){
 }
 setInterval(addStatementMenu,2000);
 addStatementMenu();
+// ===== نقل كشف الحساب إلى الأعلى =====
+setInterval(()=>{
+ const b=document.querySelector('#stmtMenuBtn');
+ const header=document.querySelector('header')||
+  document.querySelector('.topbar');
+ if(!b||!header||b.parentElement===header)return;
+ header.appendChild(b);
+ b.className='primary-btn';
+ b.style.cssText='margin:0 8px;padding:8px 16px;border-radius:20px;cursor:pointer';
+},1500);
