@@ -723,3 +723,47 @@ async function addAlerts(){
 }
 setInterval(()=>{if(!document.querySelector('#alertsPanel'))addAlerts()},2000);
 addAlerts();
+// ===== بحث سريع عن طالب =====
+Object.assign(FR,{'🔎 ابحث عن طالب بالاسم أو الرقم...':'🔎 Rechercher un élève par nom ou numéro...',
+'لا يوجد طالب بهذا الاسم':'Aucun élève avec ce nom'});
+function addQuickSearch(){
+ if(document.querySelector('#quickSearch'))return;
+ const header=document.querySelector('header')||
+  document.querySelector('.topbar');
+ if(!header)return;
+ const wrap=document.createElement('div');
+ wrap.style.cssText='position:relative;margin:0 10px';
+ wrap.innerHTML='<input id="quickSearch" placeholder="🔎 ابحث عن طالب بالاسم أو الرقم..." '+
+  'style="padding:8px 14px;border-radius:20px;border:2px solid #c9a227;min-width:230px">'+
+  '<div id="quickResults" style="position:absolute;top:110%;inset-inline-start:0;background:#fff;'+
+  'border:1px solid #ddd;border-radius:10px;min-width:280px;z-index:9999;display:none;'+
+  'box-shadow:0 8px 24px rgba(0,0,0,.15)"></div>';
+ header.appendChild(wrap);
+ const input=wrap.querySelector('#quickSearch');
+ const box=wrap.querySelector('#quickResults');
+ let timer;
+ input.oninput=()=>{
+  clearTimeout(timer);
+  const q=input.value.trim();
+  if(q.length<2){box.style.display='none';return;}
+  timer=setTimeout(async()=>{
+   const {data}=await db.from('students')
+    .select('full_name,matricule,student_code,guardian_phone,monthly_fee')
+    .or('full_name.ilike.%'+q+'%,matricule.ilike.%'+q+'%,student_code.ilike.%'+q+'%')
+    .limit(8);
+   box.innerHTML=(data&&data.length)
+    ?data.map(s=>'<div style="padding:10px 14px;border-bottom:1px solid #eee">'+
+      '<b>'+esc(s.full_name)+'</b> — '+esc(matricule(s))+
+      '<br><small>📞 '+esc(s.guardian_phone||'—')+' | 💰 '+money(s.monthly_fee||0)+'</small></div>').join('')
+    :'<div style="padding:10px 14px">لا يوجد طالب بهذا الاسم</div>';
+   box.style.display='block';
+   translatePage();
+  },350);
+ };
+ document.addEventListener('click',e=>{
+  if(!wrap.contains(e.target))box.style.display='none';
+ });
+ translatePage();
+}
+setInterval(addQuickSearch,2000);
+addQuickSearch();
