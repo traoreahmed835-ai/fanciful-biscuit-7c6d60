@@ -622,3 +622,43 @@ function addLateMenu(){
 new MutationObserver(()=>setTimeout(addLateMenu,300))
  .observe(document.body,{childList:true,subtree:true});
 addLateMenu();
+// ===== قائمة المتأخرين - نسخة ثابتة =====
+addLateList=async function(){
+ const c=document.querySelector('#pageContent');
+ if(!c||document.querySelector('#latePanel'))return;
+ if(!/Gestion financière|الإدارة المالية/.test(c.textContent))return;
+ c.insertAdjacentHTML('beforeend',
+  '<section class="panel" id="latePanel"><h3>⏰ المتأخرون عن دفع هذا الشهر</h3><div id="lateBody">...</div></section>');
+ translatePage();
+ try{
+  const month=new Date().toISOString().slice(0,8)+'01';
+  const st=await db.from('students').select('*').limit(500);
+  const pay=await db.from('payments').select('*')
+   .eq('payment_type','monthly').eq('billing_month',month).limit(1000);
+  if(st.error)throw st.error;
+  if(pay.error)throw pay.error;
+  const paid={};
+  (pay.data||[]).forEach(p=>paid[p.student_id]=(paid[p.student_id]||0)+Number(p.amount_paid||0));
+  const late=(st.data||[]).filter(s=>Number(s.monthly_fee)>0&&(paid[s.id]||0)<Number(s.monthly_fee));
+  const body=document.querySelector('#lateBody');
+  if(!body)return;
+  if(!late.length){body.textContent='كل الطلاب دفعوا هذا الشهر ✓';translatePage();return;}
+  body.innerHTML='<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>ولي الأمر</th><th>الهاتف</th><th>المتبقي</th><th>إجراء</th></tr></thead><tbody>'
+   +late.map(s=>{
+     const rest=Number(s.monthly_fee)-(paid[s.id]||0);
+     let phone=String(s.guardian_phone||'').replace(/\D/g,'');
+     if(phone.length===9)phone='221'+phone;
+     const msg=encodeURIComponent(LANG==='fr'
+      ?'Assalamou alaikoum, rappel du Centre Madjmou Al-Khair : les frais mensuels de l\'élève '+s.full_name+', reste '+rest+' FCFA. Qu\'Allah vous récompense.'
+      :'السلام عليكم، تذكير من مركز مجمع الخير: الرسوم الشهرية للطالب '+s.full_name+' المتبقي '+rest+' FCFA. جزاكم الله خيراً');
+     return '<tr><td>'+esc(s.full_name)+'</td><td>'+esc(s.guardian_name||'—')+'</td><td>'+esc(s.guardian_phone||'—')+'</td><td><b>'+money(rest)+'</b></td><td>'
+      +(phone?'<a class="text-btn" target="_blank" href="https://wa.me/'+phone+'?text='+msg+'">💬 تذكير واتساب</a>':'—')+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  translatePage();
+ }catch(e){
+  const body=document.querySelector('#lateBody');
+  if(body)body.textContent='⚠️ '+e.message;
+ }
+};
+setInterval(()=>{if(!document.querySelector('#latePanel'))addLateList()},2000);
+addLateList();
