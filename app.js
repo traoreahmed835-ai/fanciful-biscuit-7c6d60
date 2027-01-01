@@ -485,3 +485,18 @@ expenseModal=function(){
   if(error)throw error;
  });
 };
+// ===== ترجمة باقي الكلمات =====
+Object.assign(FR,{
+'مركز مجمع الخير | نظام الإدارة':'Centre Madjmou Al-Khair | Administration',
+'مجمع الخير':'Madjmou Al-Khair',
+'نظام الإدارة':'Système d\'administration',
+'القائمة الرئيسية':'Menu principal',
+'المشرف العام':'Superviseur général',
+'تسجيل الخروج':'Se déconnecter',
+'خروج':'Déconnexion'
+});
+if(LANG==='fr'){
+ const d=$('#todayLabel');
+ if(d)d.textContent=new Intl.DateTimeFormat('fr-FR',{dateStyle:'full'}).format(new Date());
+}
+translatePage();
