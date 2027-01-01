@@ -284,3 +284,52 @@ render=async function(){
   notify('تم إرسال الإشعار ✓'); render();
  });
 };
+// ===== وصل دفع: بطاقة عاجية ذهبية + QR =====
+function showReceipt(v,st){
+ $('#modal')?.remove();
+ const rest=Math.max(0,v.amount_due-v.amount_paid);
+ const typeAr=v.payment_type==='registration'?'رسوم التسجيل':'الرسوم الشهرية';
+ const typeFr=v.payment_type==='registration'?"Frais d'inscription":'Frais mensuels';
+ const qrText='CENTRE MADJMOU AL-KHAIR\nRecu: '+v.receipt_number+
+  '\nEleve: '+(st?.full_name||'')+'\nMatricule: '+(st?matricule(st):'')+
+  '\nMontant paye: '+v.amount_paid+' FCFA\nReste: '+rest+' FCFA\nDate: '+v.paid_at;
+ const row=(ar,fr,val)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dotted #c9a227">
+  <span dir="rtl" style="text-align:right"><b>${ar}:</b> ${val}</span>
+  <span dir="ltr" style="text-align:left;color:#555">${fr}</span></div>`;
+ $('#pageContent').insertAdjacentHTML('beforeend',
+ `<div class="modal-backdrop" id="modal"><div class="modal-card" style="max-width:640px">
+  <div class="modal-head"><h2>وصل دفع</h2>
+  <button type="button" class="icon-btn" data-action="close-modal">×</button></div>
+  <div style="background:#fffdf3;border:3px double #c9a227;border-radius:14px;padding:22px 26px;color:#1c3a2a">
+   <p style="text-align:center;margin:0">
+    <b style="font-size:24px;color:#14532d">مركز مجمع الخير</b><br>
+    <span style="font-size:17px">لتحفيظ القرآن الكريم والتعليم الأساسي</span><br>
+    <span dir="ltr" style="color:#8a6d1a;letter-spacing:1px">CENTRE MADJMOU AL-KHAIR · MALIKA - DAKAR</span></p>
+   <h3 style="text-align:center;color:#14532d;font-size:26px;margin:14px 0 2px">وصل دفع</h3>
+   <p dir="ltr" style="text-align:center;color:#8a6d1a;margin:0 0 12px;letter-spacing:2px">REÇU DE PAIEMENT</p>
+   ${row('رقم الوصل','N° du reçu','<b>'+esc(v.receipt_number)+'</b>')}
+   ${row('التاريخ','Date',esc(v.paid_at))}
+   ${row('الطالب','Élève','<b style="font-size:19px">'+esc(st?.full_name||'')+'</b>')}
+   ${row('رقم الطالب','Matricule','<b>'+esc(st?matricule(st):'')+'</b>')}
+   ${row('النوع','Type',typeAr+' · '+typeFr)}
+   ${row('الشهر','Mois',esc(v.billing_month))}
+   ${row('المستحق','Montant dû',money(v.amount_due))}
+   <div style="text-align:center;margin:14px 0;padding:10px;background:#f3ead0;border:1px solid #c9a227;border-radius:10px">
+    <span dir="rtl" style="font-size:18px">المبلغ المدفوع</span>
+    <span dir="ltr" style="color:#555"> · Montant payé</span><br>
+    <b style="font-size:34px;color:#14532d">${money(v.amount_paid)}</b></div>
+   ${row('المتبقي','Reste','<b>'+money(rest)+'</b>')}
+   <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;text-align:center">
+    <div>المحاسب<br><span dir="ltr" style="color:#555">LE COMPTABLE</span><br><br>...............</div>
+    <img alt="QR" width="110" height="110"
+     src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&color=14532d&data=${encodeURIComponent(qrText)}">
+    <div>مدير المركز<br><span dir="ltr" style="color:#555">LE DIRECTEUR</span><br><br>...............</div>
+   </div>
+   <p style="text-align:center;margin:14px -26px -22px;padding:8px;background:#14532d;color:#f3ead0;border-radius:0 0 11px 11px">
+    جزاكم الله خيراً · Qu'Allah vous récompense</p>
+  </div>
+  <div class="modal-actions">
+  <button type="button" class="btn primary" onclick="window.print()">طباعة الوصل</button>
+  <button type="button" class="btn secondary" data-action="close-modal">إغلاق</button>
+  </div></div></div>`);
+}
