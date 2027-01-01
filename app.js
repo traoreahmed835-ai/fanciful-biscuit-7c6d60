@@ -844,3 +844,22 @@ setInterval(()=>{
  b.className='primary-btn';
  b.style.cssText='margin:0 8px;padding:8px 16px;border-radius:20px;cursor:pointer';
 },1500);
+// ===== إصلاح تكرار زر اللغة + كشف الحساب ظاهر =====
+setInterval(()=>{
+ const langBtns=[...document.querySelectorAll('button')]
+  .filter(b=>/^(Français|العربية)$/.test(b.textContent.trim()));
+ langBtns.slice(1).forEach(b=>b.remove());
+ if(!document.querySelector('#stmtTopBtn')){
+  const b=document.createElement('button');
+  b.id='stmtTopBtn';b.textContent='🧾 كشف حساب طالب';
+  b.style.cssText='position:fixed;top:64px;inset-inline-start:14px;z-index:9999;'+
+   'background:#14532d;color:#fff;border:2px solid #c9a227;border-radius:20px;'+
+   'padding:8px 16px;font-size:15px;cursor:pointer';
+  b.onclick=()=>{
+   const orig=document.querySelector('#stmtMenuBtn');
+   if(orig)orig.click();
+  };
+  document.body.appendChild(b);
+  translatePage();
+ }
+},1500);
