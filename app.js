@@ -592,3 +592,8 @@ function fixWaLinks(){
 new MutationObserver(()=>setTimeout(fixWaLinks,500))
  .observe(document.body,{childList:true,subtree:true});
 fixWaLinks();
+// ===== تثبيت قائمة المتأخرين =====
+setInterval(()=>{
+ if(page==='finance'&&!document.querySelector('#latePanel'))
+  addLateList();
+},2000);
