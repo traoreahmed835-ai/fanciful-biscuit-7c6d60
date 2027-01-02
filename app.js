@@ -1010,3 +1010,41 @@ async function addHonor(){
 }
 setInterval(addHonor,2500);
 addHonor();
+// ===== رسم المداخيل والمصاريف - 6 أشهر =====
+Object.assign(FR,{'📊 المداخيل والمصاريف — آخر 6 أشهر':'📊 Recettes et dépenses — 6 derniers mois',
+'المداخيل':'Recettes','المصاريف':'Dépenses'});
+async function addFinanceChart(){
+ const c=document.querySelector('#pageContent');
+ if(!c||page!=='finance'||document.querySelector('#chartPanel'))return;
+ c.insertAdjacentHTML('beforeend',
+  '<section class="panel" id="chartPanel"><h3>📊 المداخيل والمصاريف — آخر 6 أشهر</h3><div id="chartBody">...</div></section>');
+ translatePage();
+ const [pay,exp]=await Promise.all([
+  db.from('payments').select('amount_paid,paid_at').limit(2000),
+  db.from('expenses').select('amount,expense_date').limit(2000)]);
+ const months=[];
+ for(let i=5;i>=0;i--){
+  const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);
+  months.push(d.toISOString().slice(0,7));
+ }
+ const inc={},out={};
+ (pay.data||[]).forEach(p=>{const m=(p.paid_at||'').slice(0,7);
+  inc[m]=(inc[m]||0)+Number(p.amount_paid||0)});
+ (exp.data||[]).forEach(p=>{const m=(p.expense_date||'').slice(0,7);
+  out[m]=(out[m]||0)+Number(p.amount||0)});
+ const max=Math.max(1,...months.map(m=>Math.max(inc[m]||0,out[m]||0)));
+ const namesAr=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ const bar=(v,color)=>'<div style="background:'+color+';height:18px;border-radius:4px;width:'+
+  Math.round(v/max*100)+'%;min-width:'+(v?4:0)+'px"></div>';
+ const body=document.querySelector('#chartBody');
+ if(body)body.innerHTML=months.map(m=>
+  '<p style="margin:10px 0 2px"><b>'+namesAr[+m.slice(5,7)-1]+' '+m.slice(0,4)+'</b></p>'+
+  '<div style="display:flex;align-items:center;gap:8px">'+bar(inc[m]||0,'#14532d')+
+  '<span>'+money(inc[m]||0)+'</span></div>'+
+  '<div style="display:flex;align-items:center;gap:8px">'+bar(out[m]||0,'#b91c1c')+
+  '<span>'+money(out[m]||0)+'</span></div>').join('')+
+  '<p><span style="color:#14532d">■</span> المداخيل &nbsp; <span style="color:#b91c1c">■</span> المصاريف</p>';
+ translatePage();
+}
+setInterval(addFinanceChart,2500);
+addFinanceChart();
