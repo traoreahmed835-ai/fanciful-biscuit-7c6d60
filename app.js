@@ -1180,3 +1180,41 @@ addScanBtn();
    (p.payment_type==='registration'?'رسوم التسجيل':'الرسوم الشهرية')+
    ': <b>'+money(p.amount_paid)+'</b></p>').join('')||'<p>لا دفعات بعد</p>');
 })();
+// ===== الوضع الليلي =====
+Object.assign(FR,{'🌙 ليلي':'🌙 Nuit','☀️ نهاري':'☀️ Jour'});
+const darkStyle=document.createElement('style');
+darkStyle.textContent=
+ 'body.dark{background:#101613!important;color:#e8e3d3!important}'+
+ 'body.dark .panel,body.dark .stat-card,body.dark .modal-card,'+
+ 'body.dark .welcome-row{background:#1b2420!important;color:#e8e3d3!important}'+
+ 'body.dark table,body.dark th,body.dark td{color:#e8e3d3!important;'+
+ 'border-color:#3a4741!important}'+
+ 'body.dark input,body.dark select,body.dark textarea'+
+ '{background:#24302a!important;color:#e8e3d3!important}'+
+ 'body.dark .muted{color:#b9b29c!important}';
+document.head.appendChild(darkStyle);
+function addDarkBtn(){
+ if(document.querySelector('#darkBtn'))return;
+ const nav=document.querySelector('.sidebar nav')||
+  document.querySelector('aside nav')||document.querySelector('nav');
+ if(!nav)return;
+ const sample=[...nav.querySelectorAll('button')]
+  .find(b=>!['lateMenuBtn','printMenuBtn','installBtn'].includes(b.id));
+ const b=document.createElement('button');
+ b.id='darkBtn';
+ const apply=()=>{
+  const on=localStorage.getItem('dark')==='1';
+  document.body.classList.toggle('dark',on);
+  b.textContent=on?'☀️ نهاري':'🌙 ليلي';
+ };
+ if(sample)b.className=sample.className.replace(/\bactive\b/g,'').trim();
+ b.onclick=()=>{
+  localStorage.setItem('dark',
+   localStorage.getItem('dark')==='1'?'0':'1');
+  apply();translatePage();
+ };
+ nav.appendChild(b);
+ apply();translatePage();
+}
+setInterval(addDarkBtn,2500);
+addDarkBtn();
