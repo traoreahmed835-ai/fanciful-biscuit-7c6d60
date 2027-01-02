@@ -1048,3 +1048,29 @@ async function addFinanceChart(){
 }
 setInterval(addFinanceChart,2500);
 addFinanceChart();
+// ===== زر تثبيت التطبيق على الهاتف =====
+Object.assign(FR,{'📲 تثبيت التطبيق':'📲 Installer l\'application'});
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();installPrompt=e;showInstallBtn();
+});
+function showInstallBtn(){
+ if(document.querySelector('#installBtn'))return;
+ const nav=document.querySelector('.sidebar nav')||
+  document.querySelector('aside nav')||document.querySelector('nav');
+ if(!nav)return;
+ const sample=[...nav.querySelectorAll('button')]
+  .find(b=>!['lateMenuBtn','printMenuBtn'].includes(b.id));
+ const b=document.createElement('button');
+ b.id='installBtn';b.textContent='📲 تثبيت التطبيق';
+ if(sample)b.className=sample.className.replace(/\bactive\b/g,'').trim();
+ b.onclick=async()=>{
+  if(!installPrompt){notify('افتح قائمة المتصفح واختر: تثبيت التطبيق');return;}
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt=null;b.remove();
+ };
+ nav.appendChild(b);
+ translatePage();
+}
+setTimeout(showInstallBtn,2000);
