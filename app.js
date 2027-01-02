@@ -981,3 +981,32 @@ async function addAlerts2(){
 }
 setInterval(addAlerts2,2500);
 addAlerts2();
+// ===== لوحة الشرف: أفضل الطلاب في النقاط =====
+Object.assign(FR,{'🏆 لوحة الشرف':'🏆 Tableau d\'honneur',
+'نقطة':'points','لا نقاط مسجلة بعد':'Aucun point enregistré'});
+async function addHonor(){
+ const c=document.querySelector('#pageContent');
+ if(!c||page!=='dashboard'||document.querySelector('#honorPanel'))return;
+ c.insertAdjacentHTML('beforeend',
+  '<section class="panel" id="honorPanel"><h3>🏆 لوحة الشرف</h3><div id="honorBody">...</div></section>');
+ translatePage();
+ const {data}=await db.from('student_points')
+  .select('student_id,points,students(full_name,matricule)').limit(2000);
+ const totals={};
+ (data||[]).forEach(p=>{
+  const k=p.student_id;
+  if(!totals[k])totals[k]={name:p.students?.full_name||'—',
+   mat:p.students?.matricule||'',sum:0};
+  totals[k].sum+=Number(p.points||0);
+ });
+ const top=Object.values(totals).sort((a,b)=>b.sum-a.sum).slice(0,5);
+ const medals=['🥇','🥈','🥉','4️⃣','5️⃣'];
+ const body=document.querySelector('#honorBody');
+ if(body)body.innerHTML=top.length
+  ?top.map((s,i)=>'<p style="font-size:18px">'+medals[i]+' <b>'+
+    esc(s.name)+'</b> ('+esc(s.mat)+') — <b>'+s.sum+'</b> نقطة</p>').join('')
+  :'<p>لا نقاط مسجلة بعد</p>';
+ translatePage();
+}
+setInterval(addHonor,2500);
+addHonor();
