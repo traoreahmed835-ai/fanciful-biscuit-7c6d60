@@ -1347,3 +1347,28 @@ function addVoiceBtn(){
 }
 setInterval(addVoiceBtn,2500);
 addVoiceBtn();
+// ===== الملخص الصوتي لليوم =====
+Object.assign(FR,{'🔊 اسمع ملخص اليوم':'🔊 Écouter le résumé du jour'});
+function speak(text){
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=LANG==='fr'?'fr-FR':'ar-SA';
+ u.rate=0.95;
+ speechSynthesis.cancel();
+ speechSynthesis.speak(u);
+}
+function addSpeakBtn(){
+ const panel=document.querySelector('#alertsPanel');
+ if(!panel||document.querySelector('#speakBtn'))return;
+ const b=document.createElement('button');
+ b.id='speakBtn';b.className='btn secondary';
+ b.textContent='🔊 اسمع ملخص اليوم';
+ b.style.marginTop='8px';
+ b.onclick=()=>{
+  const body=document.querySelector('#alertsBody');
+  if(body)speak(body.textContent.replace(/[⏰🚫💰]/g,''));
+ };
+ panel.appendChild(b);
+ translatePage();
+}
+setInterval(addSpeakBtn,2500);
+addSpeakBtn();
