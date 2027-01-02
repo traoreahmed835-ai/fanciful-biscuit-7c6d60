@@ -1624,3 +1624,25 @@ addUsersList();
  `;
  document.head.appendChild(st);
 })();
+// ===== الشريط العلوي: التاريخ الهجري والساعة =====
+function addTopBar(){
+ const c=document.querySelector('#pageContent');
+ if(!c||document.querySelector('#topBar'))return;
+ const hijri=new Intl.DateTimeFormat(
+  LANG==='fr'?'fr-TN-u-ca-islamic':'ar-SA-u-ca-islamic',
+  {day:'numeric',month:'long',year:'numeric'}).format(new Date());
+ const bar=document.createElement('div');
+ bar.id='topBar';
+ bar.style.cssText='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:linear-gradient(90deg,#14532d,#1f7a44);color:#f3ead0;border-radius:16px;padding:12px 18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(20,83,45,.3)';
+ bar.innerHTML='<b style="font-size:19px">۞ مركز مجمع الخير</b>'+
+  '<span>'+hijri+'</span>'+
+  '<b id="liveClock" dir="ltr" style="font-size:19px;color:#e6c65c"></b>';
+ c.prepend(bar);
+ const tick=()=>{
+  const el=document.querySelector('#liveClock');
+  if(el)el.textContent=new Date().toLocaleTimeString('fr-FR');
+ };
+ tick();setInterval(tick,1000);
+}
+setInterval(addTopBar,2500);
+addTopBar();
