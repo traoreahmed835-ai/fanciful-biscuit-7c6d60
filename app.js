@@ -1136,3 +1136,47 @@ function addScanBtn(){
 }
 setInterval(addScanBtn,2500);
 addScanBtn();
+// ===== بوابة ولي الأمر عبر QR =====
+(async function parentPortal(){
+ const token=new URLSearchParams(location.search).get('parent');
+ if(!token||!db)return;
+ const {data:st}=await db.from('students').select('*')
+  .eq('qr_token',token).single();
+ document.body.innerHTML='<div style="max-width:640px;margin:20px auto;padding:16px;font-family:sans-serif" dir="rtl">'+
+  '<div style="background:#fffdf3;border:3px double #c9a227;border-radius:14px;padding:22px;color:#1c3a2a">'+
+  '<p style="text-align:center"><b style="font-size:24px;color:#14532d">مركز مجمع الخير</b><br>'+
+  'لتحفيظ القرآن الكريم والتعليم الأساسي<br>'+
+  '<span dir="ltr" style="color:#8a6d1a">CENTRE MADJMOU AL-KHAIR · MALIKA - DAKAR</span></p><hr>'+
+  (st?'<div id="parentBody">...</div>'
+     :'<p style="text-align:center">⚠️ بطاقة غير معروفة</p>')+
+  '</div></div>';
+ if(!st)return;
+ const [pay,att,prog,pts]=await Promise.all([
+  db.from('payments').select('*').eq('student_id',st.id)
+   .order('paid_at',{ascending:false}).limit(50),
+  db.from('attendance').select('*').eq('student_id',st.id)
+   .order('attendance_date',{ascending:false}).limit(30),
+  db.from('quran_progress').select('*').eq('student_id',st.id)
+   .order('session_date',{ascending:false}).limit(10),
+  db.from('student_points').select('points').eq('student_id',st.id).limit(500)]);
+ const totalPaid=(pay.data||[]).reduce((a,p)=>a+Number(p.amount_paid||0),0);
+ const present=(att.data||[]).filter(a=>a.status==='present').length;
+ const absent=(att.data||[]).filter(a=>a.status==='absent').length;
+ const totalPts=(pts.data||[]).reduce((a,p)=>a+Number(p.points||0),0);
+ const last=prog.data&&prog.data[0];
+ document.querySelector('#parentBody').innerHTML=
+  '<p>الطالب: <b style="font-size:20px">'+esc(st.full_name)+'</b><br>'+
+  'matricule: <b>'+esc(matricule(st))+'</b><br>'+
+  'القسم: '+(st.section==='school'?'المدرسة':'التحفيظ')+'<br>'+
+  'رسوم التسجيل: '+(st.registration_fee_paid?'مدفوعة ✓':'غير مدفوعة')+'<br>'+
+  'الرسوم الشهرية: '+money(st.monthly_fee)+'</p><hr>'+
+  '<p>💰 مجموع المدفوع: <b>'+money(totalPaid)+'</b><br>'+
+  '✓ حاضر: <b>'+present+'</b> &nbsp; 🚫 غائب: <b>'+absent+'</b><br>'+
+  '★ النقاط: <b>'+totalPts+'</b></p>'+
+  (last?'<p>۞ آخر حفظ: سورة <b>'+surahs[last.surah_number-1]+'</b> من آية '+
+   last.from_ayah+' إلى '+last.to_ayah+' ('+resultAr(last.result)+')</p>':'')+
+  '<hr><p><b>آخر الدفعات:</b></p>'+
+  ((pay.data||[]).slice(0,5).map(p=>'<p>'+esc(p.paid_at)+' — '+
+   (p.payment_type==='registration'?'رسوم التسجيل':'الرسوم الشهرية')+
+   ': <b>'+money(p.amount_paid)+'</b></p>').join('')||'<p>لا دفعات بعد</p>');
+})();
