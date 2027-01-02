@@ -1316,3 +1316,34 @@ async function addAttRate(){
 }
 setInterval(addAttRate,2500);
 addAttRate();
+// ===== البحث بالصوت =====
+Object.assign(FR,{'🎤 تكلم الآن...':'🎤 Parlez maintenant...',
+'المتصفح لا يدعم البحث بالصوت':'La recherche vocale n\'est pas prise en charge'});
+function addVoiceBtn(){
+ const input=document.querySelector('#quickSearch');
+ if(!input||document.querySelector('#voiceBtn'))return;
+ const b=document.createElement('button');
+ b.id='voiceBtn';b.textContent='🎤';
+ b.style.cssText='margin-inline-start:6px;background:#fffdf3;border:2px solid #c9a227;border-radius:50%;width:42px;height:42px;font-size:18px;cursor:pointer;vertical-align:middle';
+ b.onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){notify('المتصفح لا يدعم البحث بالصوت');return;}
+  const rec=new SR();
+  rec.lang=LANG==='fr'?'fr-FR':'ar-SA';
+  input.placeholder='🎤 تكلم الآن...';
+  translatePage();
+  rec.onresult=e=>{
+   input.value=e.results[0][0].transcript;
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  rec.onend=()=>{
+   input.placeholder=LANG==='fr'
+    ?'🔎 Rechercher un élève par nom ou numéro...'
+    :'🔎 ابحث عن طالب بالاسم أو الرقم...';
+  };
+  rec.start();
+ };
+ input.after(b);
+}
+setInterval(addVoiceBtn,2500);
+addVoiceBtn();
