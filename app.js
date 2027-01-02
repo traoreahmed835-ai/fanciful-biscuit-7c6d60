@@ -1074,3 +1074,65 @@ function showInstallBtn(){
  translatePage();
 }
 setTimeout(showInstallBtn,2000);
+// ===== حضور بمسح QR بالكاميرا =====
+Object.assign(FR,{'📷 مسح QR للحضور':'📷 Scanner QR pour la présence',
+'وجّه الكاميرا إلى بطاقة الطالب':'Dirigez la caméra vers la carte de l\'élève',
+'تم تسجيل حضور':'Présence enregistrée pour',
+'الكاميرا غير متاحة في هذا المتصفح':'Caméra non disponible sur ce navigateur'});
+async function scanAttendance(){
+ if(!('BarcodeDetector' in window)){
+  notify('الكاميرا غير متاحة في هذا المتصفح');return;
+ }
+ $('#modal')?.remove();
+ $('#pageContent').insertAdjacentHTML('beforeend',
+  '<div class="modal-backdrop" id="modal"><div class="modal-card">'+
+  '<div class="modal-head"><h2>📷 مسح QR للحضور</h2>'+
+  '<button type="button" class="icon-btn" data-action="close-modal">×</button></div>'+
+  '<p>وجّه الكاميرا إلى بطاقة الطالب</p>'+
+  '<video id="scanVideo" autoplay playsinline style="width:100%;border-radius:12px"></video>'+
+  '</div></div>');
+ translatePage();
+ let stream;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia(
+   {video:{facingMode:'environment'}});
+ }catch(e){notify('الكاميرا غير متاحة في هذا المتصفح');return;}
+ const video=document.querySelector('#scanVideo');
+ video.srcObject=stream;
+ const detector=new BarcodeDetector({formats:['qr_code']});
+ const stop=()=>stream.getTracks().forEach(t=>t.stop());
+ const timer=setInterval(async()=>{
+  if(!document.querySelector('#scanVideo')){clearInterval(timer);stop();return;}
+  try{
+   const codes=await detector.detect(video);
+   if(!codes.length)return;
+   clearInterval(timer);stop();
+   const raw=codes[0].rawValue||'';
+   const token=(raw.match(/parent=([^&]+)/)||[])[1];
+   const q=token?decodeURIComponent(token):raw;
+   const {data:st}=await db.from('students').select('id,full_name')
+    .eq('qr_token',q).single();
+   if(!st){notify('⚠️ بطاقة غير معروفة');return;}
+   const {error}=await db.from('attendance').upsert(
+    {student_id:st.id,attendance_date:today(),status:'present',
+     recorded_by:user.id},
+    {onConflict:'student_id,attendance_date'});
+   $('#modal')?.remove();
+   notify(error?error.message:'✓ تم تسجيل حضور '+st.full_name);
+   translatePage();render();
+  }catch(e){}
+ },400);
+}
+function addScanBtn(){
+ const c=document.querySelector('#pageContent');
+ if(!c||page!=='attendance'||document.querySelector('#scanBtn'))return;
+ const b=document.createElement('button');
+ b.id='scanBtn';b.className='btn primary';
+ b.textContent='📷 مسح QR للحضور';
+ b.style.margin='10px 0';
+ b.onclick=scanAttendance;
+ c.prepend(b);
+ translatePage();
+}
+setInterval(addScanBtn,2500);
+addScanBtn();
