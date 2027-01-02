@@ -1705,3 +1705,21 @@ async function addProStats(){
 }
 setInterval(addProStats,2500);
 addProStats();
+// ===== إبراز اسم المركز بالذهبي المضيء =====
+function highlightCenterName(){
+ document.querySelectorAll('h1,h2,h3').forEach(h=>{
+  if(/مجمع الخير|MADJMOU|Madjmou/.test(h.textContent)&&
+     !h.dataset.gold){
+   h.dataset.gold='1';
+   h.style.cssText='color:#f5d76e!important;font-size:46px!important;'+
+    'font-weight:800!important;line-height:1.5!important;'+
+    'text-shadow:0 2px 0 #8a6d1a,0 4px 18px rgba(245,215,110,.55),'+
+    '0 0 42px rgba(201,162,39,.45)!important;'+
+    'letter-spacing:.5px!important';
+   if(!h.textContent.includes('۞'))
+    h.textContent='۞ '+h.textContent.trim()+' ۞';
+  }
+ });
+}
+setInterval(highlightCenterName,1500);
+highlightCenterName();
