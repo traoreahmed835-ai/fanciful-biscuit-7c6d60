@@ -1544,3 +1544,31 @@ function addCertBtn(){
 }
 setInterval(addCertBtn,2500);
 addCertBtn();
+// ===== عرض المستخدمين والصلاحيات =====
+Object.assign(FR,{'👥 الحسابات الموجودة':'👥 Comptes existants',
+'الاسم':'Nom','الدور':'Rôle','مدير':'Directeur',
+'معلم':'Enseignant','محاسب':'Comptable'});
+async function addUsersList(){
+ const c=document.querySelector('#pageContent');
+ if(!c||page!=='users'||document.querySelector('#usersPanel'))return;
+ c.insertAdjacentHTML('beforeend',
+  '<section class="panel" id="usersPanel"><h3>👥 الحسابات الموجودة</h3><div id="usersBody">...</div></section>');
+ translatePage();
+ const {data,error}=await db.from('profiles').select('*').limit(100);
+ const body=document.querySelector('#usersBody');
+ if(!body)return;
+ if(error||!data?.length){
+  body.innerHTML='<p>—</p>';return;
+ }
+ const roleName=r=>r==='director'?'مدير 🏆':
+  r==='teacher'?'معلم ۞':r==='accountant'?'محاسب 💰':r;
+ body.innerHTML='<div class="table-wrap"><table><thead><tr>'+
+  '<th>الاسم</th><th>الدور</th></tr></thead><tbody>'+
+  data.map(p=>'<tr><td><b>'+
+   esc(p.full_name||p.name||p.username||'—')+'</b></td><td>'+
+   roleName(p.role)+'</td></tr>').join('')+
+  '</tbody></table></div>';
+ translatePage();
+}
+setInterval(addUsersList,2500);
+addUsersList();
