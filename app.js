@@ -947,3 +947,37 @@ function dedupeLang(){
 dedupeLang();
 setTimeout(dedupeLang,1000);
 setTimeout(dedupeLang,3000);
+// ===== تنبيهات اليوم - نسخة مصححة =====
+async function addAlerts2(){
+ const c=document.querySelector('#pageContent');
+ if(!c||page!=='dashboard'||document.querySelector('#alertsPanel'))return;
+ c.insertAdjacentHTML('afterbegin',
+  '<section class="panel" id="alertsPanel"><h3>🔔 تنبيهات اليوم</h3><div id="alertsBody">...</div></section>');
+ translatePage();
+ try{
+  const month=today().slice(0,8)+'01';
+  const [st,pay,att,todayPay]=await Promise.all([
+   db.from('students').select('id,monthly_fee').eq('status','active').limit(500),
+   db.from('payments').select('student_id,amount_paid')
+    .eq('payment_type','monthly').eq('billing_month',month).limit(1000),
+   db.from('attendance').select('id').eq('attendance_date',today())
+    .eq('status','absent').limit(500),
+   db.from('payments').select('amount_paid').eq('paid_at',today()).limit(500)]);
+  const paid={};
+  (pay.data||[]).forEach(p=>paid[p.student_id]=(paid[p.student_id]||0)+Number(p.amount_paid||0));
+  const late=(st.data||[]).filter(s=>Number(s.monthly_fee)>0&&(paid[s.id]||0)<Number(s.monthly_fee)).length;
+  const absent=(att.data||[]).length;
+  const income=(todayPay.data||[]).reduce((a,p)=>a+Number(p.amount_paid||0),0);
+  const body=document.querySelector('#alertsBody');
+  if(body)body.innerHTML=
+   '<p>⏰ <b>'+late+'</b> متأخر عن دفع هذا الشهر</p>'+
+   '<p>🚫 <b>'+absent+'</b> غائب اليوم</p>'+
+   '<p>💰 مداخيل اليوم: <b>'+money(income)+'</b></p>';
+  translatePage();
+ }catch(e){
+  const body=document.querySelector('#alertsBody');
+  if(body)body.textContent='⚠️ '+e.message;
+ }
+}
+setInterval(addAlerts2,2500);
+addAlerts2();
