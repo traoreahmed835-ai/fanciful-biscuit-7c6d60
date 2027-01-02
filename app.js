@@ -1765,3 +1765,57 @@ function fixLangBtn(){
 }
 setInterval(()=>{fixLangBtn();translatePage();},2000);
 fixLangBtn();
+// ===== جدول بيانات الميزانية وأكبر المصاريف =====
+Object.assign(FR,{'🧾 بيانات الميزانية الشهرية':'🧾 Données du budget mensuel',
+'الفرق':'Écart','البند':'Poste','المبلغ':'Montant',
+'أكبر 5 مصاريف':'Les 5 principaux postes de dépenses',
+'لا مصاريف مسجلة هذا الشهر':'Aucune dépense enregistrée ce mois'});
+async function addBudgetData(){
+ const panel=document.querySelector('#budgetPanel');
+ if(!panel||document.querySelector('#budgetData'))return;
+ const box=document.createElement('div');
+ box.id='budgetData';
+ box.innerHTML='<h4>🧾 بيانات الميزانية الشهرية</h4><div id="budgetDataBody">...</div>';
+ panel.appendChild(box);
+ translatePage();
+ const monthStart=today().slice(0,8)+'01';
+ const [students,pays,exps]=await Promise.all([
+  db.from('students').select('*').eq('status','active').limit(2000),
+  db.from('payments').select('amount_paid')
+   .gte('payment_date',monthStart).limit(2000),
+  db.from('expenses').select('*')
+   .gte('expense_date',monthStart).limit(2000)]);
+ const estRev=(students.data||[]).reduce((a,s)=>
+  a+Number(s.monthly_fee||s.fee||s.tuition||5000),0);
+ const realRev=(pays.data||[]).reduce((a,p)=>a+Number(p.amount_paid||0),0);
+ const realExp=(exps.data||[]).reduce((a,e)=>
+  a+Number(e.amount||e.amount_paid||0),0);
+ const row=(label,est,real)=>'<tr><td><b>'+label+'</b></td><td>'+
+  money(est)+'</td><td><b>'+money(real)+'</b></td><td style="color:'+
+  (real-est>=0?'#14532d':'#b91c1c')+'"><b>'+
+  (real-est>=0?'+':'')+money(real-est)+'</b></td></tr>';
+ const byCat={};
+ (exps.data||[]).forEach(e=>{
+  const k=e.category||e.title||e.description||e.name||'—';
+  byCat[k]=(byCat[k]||0)+Number(e.amount||e.amount_paid||0);
+ });
+ const top5=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const body=document.querySelector('#budgetDataBody');
+ if(body)body.innerHTML=
+  '<div class="table-wrap"><table><thead><tr><th>البند</th><th>المتوقع</th>'+
+  '<th>الحقيقي</th><th>الفرق</th></tr></thead><tbody>'+
+  row('المداخيل',estRev,realRev)+
+  row('المصاريف',realExp,realExp)+
+  row('الرصيد',estRev-realExp,realRev-realExp)+
+  '</tbody></table></div>'+
+  '<h4>أكبر 5 مصاريف</h4>'+
+  (top5.length
+   ?'<div class="table-wrap"><table><thead><tr><th>#</th><th>البند</th><th>المبلغ</th></tr></thead><tbody>'+
+    top5.map((t,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(t[0])+
+     '</b></td><td>'+money(t[1])+'</td></tr>').join('')+
+    '</tbody></table></div>'
+   :'<p>لا مصاريف مسجلة هذا الشهر</p>');
+ translatePage();
+}
+setInterval(addBudgetData,2500);
+addBudgetData();
