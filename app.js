@@ -1372,3 +1372,103 @@ function addSpeakBtn(){
 }
 setInterval(addSpeakBtn,2500);
 addSpeakBtn();
+// ===== التقرير السنوي الاحترافي للطالب =====
+Object.assign(FR,{'🎓 التقرير السنوي':'🎓 Rapport annuel',
+'اختر الطالب':'Choisir l\'élève','إصدار التقرير':'Générer le rapport',
+'طباعة التقرير':'Imprimer le rapport'});
+async function annualReport(){
+ const {data:students}=await db.from('students')
+  .select('id,full_name,matricule,student_code').eq('status','active').limit(500);
+ $('#modal')?.remove();
+ $('#pageContent').insertAdjacentHTML('beforeend',
+  '<div class="modal-backdrop" id="modal"><div class="modal-card">'+
+  '<div class="modal-head"><h2>🎓 التقرير السنوي</h2>'+
+  '<button type="button" class="icon-btn" data-action="close-modal">×</button></div>'+
+  '<label>اختر الطالب<select id="annualStudent" style="width:100%;padding:10px;margin:8px 0">'+
+  (students||[]).map(s=>'<option value="'+s.id+'">'+
+   esc(matricule(s))+' - '+esc(s.full_name)+'</option>').join('')+
+  '</select></label>'+
+  '<div class="modal-actions"><button class="btn primary" id="annualGo">إصدار التقرير</button></div>'+
+  '</div></div>');
+ translatePage();
+ document.querySelector('#annualGo').onclick=async()=>{
+  const id=document.querySelector('#annualStudent').value;
+  const [st,pay,att,prog,pts]=await Promise.all([
+   db.from('students').select('*').eq('id',id).single(),
+   db.from('payments').select('amount_paid').eq('student_id',id).limit(500),
+   db.from('attendance').select('status').eq('student_id',id).limit(1000),
+   db.from('quran_progress').select('*').eq('student_id',id)
+    .order('session_date',{ascending:true}).limit(1000),
+   db.from('student_points').select('points').eq('student_id',id).limit(1000)]);
+  const s=st.data;if(!s)return;
+  const totalPaid=(pay.data||[]).reduce((a,p)=>a+Number(p.amount_paid||0),0);
+  const present=(att.data||[]).filter(a=>a.status==='present').length;
+  const absent=(att.data||[]).filter(a=>a.status==='absent').length;
+  const rate=(att.data||[]).length
+   ?Math.round(present/att.data.length*100):0;
+  const sessions=(prog.data||[]).length;
+  const memorized=(prog.data||[]).filter(p=>p.result==='memorized').length;
+  const last=prog.data&&prog.data[prog.data.length-1];
+  const totalPts=(pts.data||[]).reduce((a,p)=>a+Number(p.points||0),0);
+  const grade=rate>=90&&totalPts>=50?'ممتاز 🏆':
+   rate>=75?'جيد جداً ⭐':rate>=50?'جيد ✓':'يحتاج متابعة';
+  const cell=(icon,label,val)=>'<div style="flex:1;min-width:130px;background:#f3ead0;'+
+   'border:1px solid #c9a227;border-radius:10px;padding:12px;text-align:center">'+
+   '<div style="font-size:24px">'+icon+'</div><div>'+label+'</div>'+
+   '<b style="font-size:20px;color:#14532d">'+val+'</b></div>';
+  $('#modal')?.remove();
+  $('#pageContent').insertAdjacentHTML('beforeend',
+   '<div class="modal-backdrop" id="modal"><div class="modal-card" style="max-width:760px">'+
+   '<div class="modal-head"><h2>🎓 التقرير السنوي</h2>'+
+   '<button type="button" class="icon-btn" data-action="close-modal">×</button></div>'+
+   '<div style="background:#fffdf3;border:3px double #c9a227;border-radius:14px;padding:26px;color:#1c3a2a">'+
+   '<p style="text-align:center;margin:0"><b style="font-size:26px;color:#14532d">مركز مجمع الخير</b><br>'+
+   'لتحفيظ القرآن الكريم والتعليم الأساسي<br>'+
+   '<span dir="ltr" style="color:#8a6d1a;letter-spacing:1px">CENTRE MADJMOU AL-KHAIR · MALIKA - DAKAR</span></p>'+
+   '<h3 style="text-align:center;color:#14532d;font-size:28px;margin:16px 0 2px">التقرير السنوي للطالب</h3>'+
+   '<p dir="ltr" style="text-align:center;color:#8a6d1a;margin:0 0 14px;letter-spacing:2px">RAPPORT ANNUEL DE L\'ÉLÈVE</p>'+
+   '<p style="text-align:center;font-size:22px">الطالب: <b>'+esc(s.full_name)+'</b><br>'+
+   '<small>matricule: <b>'+esc(matricule(s))+'</b> · القسم: '+
+   (s.section==='school'?'المدرسة':'التحفيظ')+' · السنة: '+new Date().getFullYear()+'</small></p>'+
+   '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:16px 0">'+
+   cell('✓','نسبة الحضور',rate+'%')+
+   cell('🚫','أيام الغياب',absent)+
+   cell('۞','جلسات الحفظ',sessions)+
+   cell('★','النقاط',totalPts)+
+   '</div>'+
+   '<p>۞ آخر ما وصل إليه في الحفظ: <b>'+
+   (last?('سورة '+surahs[last.surah_number-1]+' إلى الآية '+last.to_ayah):'—')+
+   '</b> · جلسات أتقنها: <b>'+memorized+'</b><br>'+
+   '💰 مجموع ما دُفع هذه السنة: <b>'+money(totalPaid)+'</b><br>'+
+   '📝 رسوم التسجيل: <b>'+(s.registration_fee_paid?'مدفوعة ✓':'غير مدفوعة')+'</b></p>'+
+   '<div style="text-align:center;margin:16px 0;padding:12px;background:#14532d;color:#f3ead0;border-radius:10px">'+
+   'التقدير العام<br><b style="font-size:30px">'+grade+'</b></div>'+
+   '<div style="display:flex;justify-content:space-between;text-align:center;margin-top:20px">'+
+   '<div>المعلم<br><span dir="ltr" style="color:#555">L\'ENSEIGNANT</span><br><br>...............</div>'+
+   '<div>ولي الأمر<br><span dir="ltr" style="color:#555">LE PARENT</span><br><br>...............</div>'+
+   '<div>مدير المركز<br><span dir="ltr" style="color:#555">LE DIRECTEUR</span><br><br>...............</div></div>'+
+   '<p style="text-align:center;margin:18px -26px -26px;padding:8px;background:#14532d;color:#f3ead0;border-radius:0 0 11px 11px">'+
+   'بارك الله في الطالب وأهله · Qu\'Allah bénisse l\'élève et sa famille</p>'+
+   '</div>'+
+   '<div class="modal-actions"><button class="btn primary" onclick="window.print()">طباعة التقرير</button>'+
+   '<button class="btn secondary" data-action="close-modal">إغلاق</button></div>'+
+   '</div></div>');
+  translatePage();
+ };
+}
+function addAnnualBtn(){
+ if(document.querySelector('#annualBtn'))return;
+ const nav=document.querySelector('.sidebar nav')||
+  document.querySelector('aside nav')||document.querySelector('nav');
+ if(!nav)return;
+ const sample=[...nav.querySelectorAll('button')]
+  .find(b=>!['lateMenuBtn','printMenuBtn','installBtn','darkBtn'].includes(b.id));
+ const b=document.createElement('button');
+ b.id='annualBtn';b.textContent='🎓 التقرير السنوي';
+ if(sample)b.className=sample.className.replace(/\bactive\b/g,'').trim();
+ b.onclick=annualReport;
+ nav.appendChild(b);
+ translatePage();
+}
+setInterval(addAnnualBtn,2500);
+addAnnualBtn();
