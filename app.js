@@ -1218,3 +1218,34 @@ function addDarkBtn(){
 }
 setInterval(addDarkBtn,2500);
 addDarkBtn();
+// ===== تصدير المدفوعات Excel =====
+Object.assign(FR,{'📥 تصدير المدفوعات Excel':'📥 Exporter les paiements Excel'});
+function addExportPay(){
+ const c=document.querySelector('#pageContent');
+ if(!c||page!=='finance'||document.querySelector('#exportPayBtn'))return;
+ const b=document.createElement('button');
+ b.id='exportPayBtn';b.className='btn secondary';
+ b.textContent='📥 تصدير المدفوعات Excel';
+ b.style.margin='10px 0';
+ b.onclick=async()=>{
+  const {data}=await db.from('payments')
+   .select('*,students(full_name,matricule)')
+   .order('paid_at',{ascending:false}).limit(2000);
+  const rows=[['الإيصال','التاريخ','matricule','الطالب','النوع','الشهر','المستحق','المدفوع','المتبقي'],
+   ...(data||[]).map(p=>[p.receipt_number,p.paid_at,
+    p.students?.matricule||'',p.students?.full_name||'',
+    p.payment_type==='registration'?'رسوم التسجيل':'الرسوم الشهرية',
+    p.billing_month,p.amount_due,p.amount_paid,
+    Math.max(0,p.amount_due-p.amount_paid)])];
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='paiements-'+today()+'.csv';
+  a.click();URL.revokeObjectURL(a.href);
+ };
+ c.prepend(b);
+ translatePage();
+}
+setInterval(addExportPay,2500);
+addExportPay();
