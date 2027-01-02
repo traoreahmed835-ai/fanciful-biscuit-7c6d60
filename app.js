@@ -1472,3 +1472,75 @@ function addAnnualBtn(){
 }
 setInterval(addAnnualBtn,2500);
 addAnnualBtn();
+// ===== شهادة إتمام الحفظ =====
+Object.assign(FR,{'🏅 شهادة إتمام':'🏅 Certificat d\'achèvement',
+'ما الذي أتمّه؟':'Qu\'a-t-il achevé ?',
+'إصدار الشهادة':'Délivrer le certificat',
+'طباعة الشهادة':'Imprimer le certificat'});
+async function gradCert(){
+ const {data:students}=await db.from('students')
+  .select('id,full_name,matricule,student_code').eq('status','active').limit(500);
+ $('#modal')?.remove();
+ $('#pageContent').insertAdjacentHTML('beforeend',
+  '<div class="modal-backdrop" id="modal"><div class="modal-card">'+
+  '<div class="modal-head"><h2>🏅 شهادة إتمام</h2>'+
+  '<button type="button" class="icon-btn" data-action="close-modal">×</button></div>'+
+  '<label>اختر الطالب<select id="certStudent" style="width:100%;padding:10px;margin:8px 0">'+
+  (students||[]).map(s=>'<option value="'+s.id+'">'+
+   esc(matricule(s))+' - '+esc(s.full_name)+'</option>').join('')+
+  '</select></label>'+
+  '<label>ما الذي أتمّه؟<input id="certWhat" value="حفظ جزء عمّ" '+
+  'style="width:100%;padding:10px;margin:8px 0"></label>'+
+  '<div class="modal-actions"><button class="btn primary" id="certGo">إصدار الشهادة</button></div>'+
+  '</div></div>');
+ translatePage();
+ document.querySelector('#certGo').onclick=()=>{
+  const sel=document.querySelector('#certStudent');
+  const name=sel.options[sel.selectedIndex].textContent.split(' - ').slice(1).join(' - ');
+  const mat=sel.options[sel.selectedIndex].textContent.split(' - ')[0];
+  const what=document.querySelector('#certWhat').value;
+  $('#modal')?.remove();
+  $('#pageContent').insertAdjacentHTML('beforeend',
+   '<div class="modal-backdrop" id="modal"><div class="modal-card" style="max-width:820px">'+
+   '<div class="modal-head"><h2>🏅 شهادة إتمام</h2>'+
+   '<button type="button" class="icon-btn" data-action="close-modal">×</button></div>'+
+   '<div style="background:#fffdf3;border:4px double #c9a227;border-radius:16px;padding:34px;color:#1c3a2a;text-align:center">'+
+   '<div style="font-size:44px">۞</div>'+
+   '<p style="margin:0"><b style="font-size:28px;color:#14532d">مركز مجمع الخير</b><br>'+
+   'لتحفيظ القرآن الكريم والتعليم الأساسي<br>'+
+   '<span dir="ltr" style="color:#8a6d1a;letter-spacing:1px">CENTRE MADJMOU AL-KHAIR · MALIKA - DAKAR</span></p>'+
+   '<h3 style="color:#14532d;font-size:36px;margin:20px 0 2px">شهادة إتمام</h3>'+
+   '<p dir="ltr" style="color:#8a6d1a;letter-spacing:3px;margin:0">CERTIFICAT D\'ACHÈVEMENT</p>'+
+   '<p style="font-size:19px;margin-top:22px">يشهد مركز مجمع الخير بأن الطالب</p>'+
+   '<p style="font-size:34px;color:#14532d;margin:6px 0"><b>'+esc(name)+'</b></p>'+
+   '<p>matricule: <b>'+esc(mat)+'</b></p>'+
+   '<p style="font-size:20px">قد أتمّ بنجاح<br><b style="font-size:26px;color:#8a6d1a">'+esc(what)+'</b></p>'+
+   '<p>نسأل الله أن يبارك له فيما حفظ، وأن يجعله من أهل القرآن الذين هم أهل الله وخاصته</p>'+
+   '<p>التاريخ: <b>'+today()+'</b></p>'+
+   '<div style="display:flex;justify-content:space-between;margin-top:26px">'+
+   '<div>المحفّظ<br><span dir="ltr" style="color:#555">LE MOUHAFFIZ</span><br><br>...............</div>'+
+   '<div style="font-size:40px">🏅</div>'+
+   '<div>مدير المركز<br><span dir="ltr" style="color:#555">LE DIRECTEUR</span><br><br>...............</div></div>'+
+   '</div>'+
+   '<div class="modal-actions"><button class="btn primary" onclick="window.print()">طباعة الشهادة</button>'+
+   '<button class="btn secondary" data-action="close-modal">إغلاق</button></div>'+
+   '</div></div>');
+  translatePage();
+ };
+}
+function addCertBtn(){
+ if(document.querySelector('#certBtn'))return;
+ const nav=document.querySelector('.sidebar nav')||
+  document.querySelector('aside nav')||document.querySelector('nav');
+ if(!nav)return;
+ const sample=[...nav.querySelectorAll('button')]
+  .find(b=>!['lateMenuBtn','printMenuBtn','installBtn','darkBtn','annualBtn'].includes(b.id));
+ const b=document.createElement('button');
+ b.id='certBtn';b.textContent='🏅 شهادة إتمام';
+ if(sample)b.className=sample.className.replace(/\bactive\b/g,'').trim();
+ b.onclick=gradCert;
+ nav.appendChild(b);
+ translatePage();
+}
+setInterval(addCertBtn,2500);
+addCertBtn();
