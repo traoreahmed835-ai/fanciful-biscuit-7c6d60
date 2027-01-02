@@ -1646,3 +1646,62 @@ function addTopBar(){
 }
 setInterval(addTopBar,2500);
 addTopBar();
+// ===== إصلاح ألوان البطاقات + إحصائيات احترافية =====
+(function fixCards(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .panel,.card,.stat-card{color:#1c3a2a!important}
+ .panel *,.card *,.stat-card *{color:inherit}
+ .stat-card b,.stat-card strong{color:#14532d!important}
+ `;
+ document.head.appendChild(st);
+})();
+Object.assign(FR,{'📊 إحصائيات المركز':'📊 Statistiques du centre',
+'كل الطلاب':'Tous les élèves','طلاب التحفيظ':'Élèves du Coran',
+'طلاب المدرسة':'Élèves de l\'école','مداخيل الشهر':'Revenus du mois',
+'حاضر اليوم':'Présents aujourd\'hui','غائب اليوم':'Absents aujourd\'hui'});
+async function addProStats(){
+ const c=document.querySelector('#pageContent');
+ if(!c||document.querySelector('#proStats'))return;
+ if(!['dashboard','home',''].includes(page)&&
+  !/وصول سريع|Accès rapide/.test(c.textContent))return;
+ const box=document.createElement('section');
+ box.id='proStats';
+ box.innerHTML='<h3>📊 إحصائيات المركز</h3><div id="proStatsGrid" '+
+  'style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px"></div>';
+ const top=document.querySelector('#topBar');
+ if(top)top.after(box);else c.prepend(box);
+ translatePage();
+ const monthStart=today().slice(0,8)+'01';
+ const [students,pays,att]=await Promise.all([
+  db.from('students').select('section').eq('status','active').limit(2000),
+  db.from('payments').select('amount_paid')
+   .gte('payment_date',monthStart).limit(2000),
+  db.from('attendance').select('status')
+   .eq('attendance_date',today()).limit(2000)]);
+ const all=(students.data||[]).length;
+ const quran=(students.data||[]).filter(s=>s.section!=='school').length;
+ const school=all-quran;
+ const income=(pays.data||[]).reduce((a,p)=>a+Number(p.amount_paid||0),0);
+ const present=(att.data||[]).filter(a=>a.status==='present').length;
+ const absent=(att.data||[]).filter(a=>a.status==='absent').length;
+ const card=(icon,label,val,from,to)=>
+  '<div style="background:linear-gradient(140deg,'+from+','+to+');color:#fff;'+
+  'border-radius:18px;padding:18px;box-shadow:0 10px 22px rgba(0,0,0,.22);'+
+  'transition:.25s" onmouseover="this.style.transform=\'translateY(-4px) scale(1.02)\'" '+
+  'onmouseout="this.style.transform=\'none\'">'+
+  '<div style="font-size:34px">'+icon+'</div>'+
+  '<div style="opacity:.92">'+label+'</div>'+
+  '<b style="font-size:30px">'+val+'</b></div>';
+ const grid=document.querySelector('#proStatsGrid');
+ if(grid)grid.innerHTML=
+  card('👥','كل الطلاب',all,'#14532d','#1f7a44')+
+  card('۞','طلاب التحفيظ',quran,'#8a6d1a','#c9a227')+
+  card('🎒','طلاب المدرسة',school,'#1d4ed8','#38bdf8')+
+  card('💰','مداخيل الشهر',money(income),'#7c2d12','#ea580c')+
+  card('✓','حاضر اليوم',present,'#065f46','#10b981')+
+  card('🚫','غائب اليوم',absent,'#7f1d1d','#ef4444');
+ translatePage();
+}
+setInterval(addProStats,2500);
+addProStats();
