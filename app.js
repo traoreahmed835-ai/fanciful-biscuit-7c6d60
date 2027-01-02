@@ -1281,3 +1281,38 @@ async function addQuranProgress(){
 }
 setInterval(addQuranProgress,2500);
 addQuranProgress();
+// ===== نسبة حضور كل طالب =====
+Object.assign(FR,{'✓ نسبة الحضور':'✓ Taux de présence',
+'حاضر':'Présent','غائب':'Absent','النسبة':'Taux',
+'لا حضور مسجل بعد':'Aucune présence enregistrée'});
+async function addAttRate(){
+ const c=document.querySelector('#pageContent');
+ if(!c||page!=='attendance'||document.querySelector('#ratePanel'))return;
+ c.insertAdjacentHTML('beforeend',
+  '<section class="panel" id="ratePanel"><h3>✓ نسبة الحضور</h3><div id="rateBody">...</div></section>');
+ translatePage();
+ const {data}=await db.from('attendance')
+  .select('student_id,status,students(full_name,matricule)').limit(5000);
+ const by={};
+ (data||[]).forEach(a=>{
+  if(!by[a.student_id])by[a.student_id]={name:a.students?.full_name||'—',
+   mat:a.students?.matricule||'',present:0,absent:0,total:0};
+  const s=by[a.student_id];s.total++;
+  if(a.status==='present')s.present++;
+  if(a.status==='absent')s.absent++;
+ });
+ const list=Object.values(by).map(s=>({...s,
+  rate:s.total?Math.round(s.present/s.total*100):0}))
+  .sort((a,b)=>b.rate-a.rate);
+ const body=document.querySelector('#rateBody');
+ if(body)body.innerHTML=list.length
+  ?'<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>حاضر</th><th>غائب</th><th>النسبة</th></tr></thead><tbody>'+
+   list.map(s=>'<tr><td><b>'+esc(s.name)+'</b> ('+esc(s.mat)+')</td><td>'+
+    s.present+'</td><td>'+s.absent+'</td><td><b style="color:'+
+    (s.rate>=80?'#14532d':s.rate>=50?'#b45309':'#b91c1c')+'">'+
+    s.rate+'%</b></td></tr>').join('')+'</tbody></table></div>'
+  :'<p>لا حضور مسجل بعد</p>';
+ translatePage();
+}
+setInterval(addAttRate,2500);
+addAttRate();
