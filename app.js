@@ -1249,3 +1249,35 @@ function addExportPay(){
 }
 setInterval(addExportPay,2500);
 addExportPay();
+// ===== تقدم الحفظ لكل طالب =====
+Object.assign(FR,{'۞ تقدم الحفظ':'۞ Progression de mémorisation',
+'آخر سورة':'Dernière sourate','الجلسات':'Séances',
+'لا متابعات مسجلة بعد':'Aucun suivi enregistré'});
+async function addQuranProgress(){
+ const c=document.querySelector('#pageContent');
+ if(!c||page!=='quran'||document.querySelector('#progPanel'))return;
+ c.insertAdjacentHTML('beforeend',
+  '<section class="panel" id="progPanel"><h3>۞ تقدم الحفظ</h3><div id="progBody">...</div></section>');
+ translatePage();
+ const {data}=await db.from('quran_progress')
+  .select('student_id,surah_number,to_ayah,session_date,students(full_name,matricule)')
+  .order('session_date',{ascending:true}).limit(3000);
+ const by={};
+ (data||[]).forEach(p=>{
+  if(!by[p.student_id])by[p.student_id]={name:p.students?.full_name||'—',
+   mat:p.students?.matricule||'',count:0,last:p};
+  by[p.student_id].count++;
+  by[p.student_id].last=p;
+ });
+ const list=Object.values(by).sort((a,b)=>b.count-a.count);
+ const body=document.querySelector('#progBody');
+ if(body)body.innerHTML=list.length
+  ?'<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>آخر سورة</th><th>إلى آية</th><th>الجلسات</th></tr></thead><tbody>'+
+   list.map(s=>'<tr><td><b>'+esc(s.name)+'</b> ('+esc(s.mat)+')</td><td>'+
+    surahs[s.last.surah_number-1]+'</td><td>'+s.last.to_ayah+
+    '</td><td><b>'+s.count+'</b></td></tr>').join('')+'</tbody></table></div>'
+  :'<p>لا متابعات مسجلة بعد</p>';
+ translatePage();
+}
+setInterval(addQuranProgress,2500);
+addQuranProgress();
