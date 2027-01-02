@@ -1723,3 +1723,45 @@ function highlightCenterName(){
 }
 setInterval(highlightCenterName,1500);
 highlightCenterName();
+// ===== زر لغة واحد في الأعلى + ترجمة كاملة =====
+Object.assign(FR,{
+'إدارة مركز مجمع الخير':'Gestion du Centre Madjmou Al-Khair',
+'۞ إدارة مركز مجمع الخير ۞':'۞ Gestion du Centre Madjmou Al-Khair ۞',
+'نظام متكامل لإدارة الطلاب والتحفيظ والمدرسة والمدفوعات والحضور.':
+ 'Système complet pour gérer les élèves, la mémorisation, l\'école, les paiements et la présence.',
+'وصول سريع':'Accès rapide',
+'اختر قسماً لبدء العمل.':'Choisissez une section pour commencer.',
+'الطلاب':'Élèves','إدارة ملفات الطلاب':'Gestion des dossiers des élèves',
+'تحفيظ القرآن':'Mémorisation du Coran',
+'متابعة الحفظ والمراجعة':'Suivi de la mémorisation et de la révision',
+'المدرسة':'École','الأقسام والمواد والدرجات':'Classes, matières et notes',
+'المدفوعات':'Paiements','الرسوم والفواتير':'Frais et factures',
+'الحضور والغياب':'Présence et absence',
+'تسجيل الحضور اليومي':'Enregistrement de la présence quotidienne',
+'مركز مجمع الخير':'Centre Madjmou Al-Khair',
+'۞ مركز مجمع الخير':'۞ Centre Madjmou Al-Khair',
+'السبت':'Samedi','الأحد':'Dimanche','الاثنين':'Lundi',
+'الثلاثاء':'Mardi','الأربعاء':'Mercredi','الخميس':'Jeudi','الجمعة':'Vendredi',
+'يناير':'janvier','فبراير':'février','مارس':'mars','أبريل':'avril',
+'مايو':'mai','يونيو':'juin','يوليو':'juillet','أغسطس':'août',
+'سبتمبر':'septembre','أكتوبر':'octobre','نوفمبر':'novembre','ديسمبر':'décembre',
+'رجب':'Rajab','شعبان':'Chaabane','رمضان':'Ramadan','شوال':'Chawwal',
+'محرم':'Mouharram','صفر':'Safar','ذو القعدة':'Dhou al-qiada',
+'ذو الحجة':'Dhou al-hijja','هـ':'H'});
+function fixLangBtn(){
+ const btns=[...document.querySelectorAll('button')]
+  .filter(b=>/^(العربية|Français|FR|AR|🌐)/.test(b.textContent.trim())||
+   /Français|العربية/.test(b.textContent)&&b.textContent.length<25);
+ if(!btns.length)return;
+ const main=btns[0];
+ btns.slice(1).forEach(b=>b.style.display='none');
+ if(main.dataset.moved)return;
+ main.dataset.moved='1';
+ main.style.cssText='position:fixed;top:12px;inset-inline-end:14px;z-index:9999;'+
+  'background:linear-gradient(90deg,#c9a227,#e6c65c);color:#14532d;'+
+  'border:none;border-radius:30px;padding:10px 20px;font-weight:800;'+
+  'font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)';
+ document.body.appendChild(main);
+}
+setInterval(()=>{fixLangBtn();translatePage();},2000);
+fixLangBtn();
